@@ -270,6 +270,7 @@ html.wex-emb .top{padding-top:0}
 .split.has .sl{display:none}
 .aside{display:none}
 .dl{flex:1 1 100%}
+.ivp{margin-top:8px;padding:16px 14px;border-radius:10px;background:#fff;color:#141414;border:1px solid var(--line);font-size:.92rem;line-height:1.4;overflow-wrap:anywhere}.ivp small{display:block;color:#5c574b;font-size:.82rem;white-space:pre-line}.ivp p{margin:10px 0 0;color:inherit;white-space:pre-line}.ivh{display:flex;justify-content:space-between;gap:14px;margin-bottom:16px}.ivh>div:last-child{text-align:right;flex:0 0 auto}.ivh b{font-size:1.05rem}.ivp ul{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid #141414}.ivp li,.ivs{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #ddd}.ivp li>span:last-child,.ivs b:last-child{white-space:nowrap}.ivs{border-bottom:0;font-size:1.08rem}.ivp dl{margin:8px 0 0}.ivp dt{color:#5c574b;font-size:.82rem}.ivp dd{margin:0 0 6px}
 .shp{color:var(--mu)}
 /* PC */
 html.wexpc{--wexW:1240px}html.wexpc body{padding-bottom:24px}html.wexpc:has(#login){--wexW:520px}
@@ -496,7 +497,7 @@ const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www
 window.WEX_DEMO = { k: 'sh', tracks: [['member', 'Shop: aussuchen, bestellen, bezahlen', 'Größe wählen, Warenkorb, Abholen und Bezahlen, Bestellung stornieren']] };   // Übungen (Schritte: demo/guide.js)
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.0';
 const STN = { neu: 'Bestellt', ok: 'Bestätigt', ready: 'Abholbereit', done: 'Abgeholt', x: 'Storniert' }, FLOW = ['neu', 'ok', 'ready', 'done'];
 const API = 'https://europe-west3-wexhainis-getraenkestrichliste.cloudfunctions.net/shopApi';
 const $ = id => document.getElementById(id);
@@ -627,7 +628,7 @@ function whoRender() {
 /* ---------- Hilfe (Knopf „?“ oben, wie in Strichliste und Stundentracker) ---------- */
 $('helpBtn').onclick = () => {
   $('mT').textContent = 'So funktioniert der Shop'; $('mX').textContent = '';
-  $('mB').innerHTML = '<div style="flex:1 1 100%"><div class="help">' + (window.wexDemo ? wexDemo.html() : '') + '<p>Hier bestellst du Sachen vom Verein: Kleidung, Pins und mehr. Abgeholt wird vor Ort.</p><h4>Bestellen</h4><ul><li>Artikel antippen, Größe und Anzahl wählen, <b>In den Warenkorb</b>.</li><li>Im <b>Warenkorb</b> wählst du, wo du abholst und wie du bezahlst. Danach tippst du auf <b>Zahlungspflichtig bestellen</b>.</li><li>Du bekommst eine Bestellnummer. Unter <b>Bestellt</b> siehst du immer den Stand.</li></ul><h4>Bezahlen</h4><p>Bei Überweisung stehen Bankdaten, Verwendungszweck und ein QR-Code in der Bestellung. Tippe danach auf <b>Ich habe überwiesen</b>. Bar bezahlst du beim Abholen.</p><h4>Stornieren</h4><p>Das geht selbst, solange die Bestellung noch nicht bestätigt ist. Danach frag bitte den Shop-Admin.</p><h4>Rechnung</h4><p>Hat der Shop-Admin eine Rechnung erstellt, lädst du sie in der Bestellung als PDF herunter.</p><h4>Auf Bestellung</h4><p>Steht das am Artikel, wird er erst besorgt. Bei einem Bestellschluss kannst du nur bis zu diesem Tag bestellen.</p><h4>Ohne Netz?</h4><p>Stöbern und den Warenkorb füllen geht auch ohne Internet, zum Bestellen brauchst du eine Verbindung.</p></div><div class="btns"><button type="button" class="btn sec" id="acX">Schließen</button></div></div>';
+  $('mB').innerHTML = '<div style="flex:1 1 100%"><div class="help">' + (window.wexDemo ? wexDemo.html() : '') + '<p>Hier bestellst du Sachen vom Verein: Kleidung, Pins und mehr. Abgeholt wird vor Ort.</p><h4>Bestellen</h4><ul><li>Artikel antippen, Größe und Anzahl wählen, <b>In den Warenkorb</b>.</li><li>Im <b>Warenkorb</b> wählst du, wo du abholst und wie du bezahlst. Danach tippst du auf <b>Zahlungspflichtig bestellen</b>.</li><li>Du bekommst eine Bestellnummer. Unter <b>Bestellt</b> siehst du immer den Stand.</li></ul><h4>Bezahlen</h4><p>Bei Überweisung stehen Bankdaten, Verwendungszweck und ein QR-Code in der Bestellung. Tippe danach auf <b>Ich habe überwiesen</b>. Bar bezahlst du beim Abholen.</p><h4>Stornieren</h4><p>Das geht selbst, solange die Bestellung noch nicht bestätigt ist. Danach frag bitte den Shop-Admin.</p><h4>Rechnung</h4><p>Sobald der Shop-Admin bestätigt hat, bekommst du die Rechnung. Du kannst sie in der Bestellung ansehen und als PDF speichern.</p><h4>Auf Bestellung</h4><p>Steht das am Artikel, wird er erst besorgt. Bei einem Bestellschluss kannst du nur bis zu diesem Tag bestellen.</p><h4>Ohne Netz?</h4><p>Stöbern und den Warenkorb füllen geht auch ohne Internet, zum Bestellen brauchst du eine Verbindung.</p></div><div class="btns"><button type="button" class="btn sec" id="acX">Schließen</button></div></div>';
   $('acX').onclick = () => { $('modal').hidden = true; };
   $('modal').hidden = false;
 };
@@ -659,6 +660,7 @@ let PV = null;   // Datenschutz (WexBase wexPrivacy), Text und Verwaltung gemein
 function dsSync() { if (!db || !F || !window.wexPrivacy) return; PV = PV || wexPrivacy({ app: 'sh', F, db, user: () => S.user, me: () => S.me, isSuper: () => S.isSuper }); if (!S.user || (S.meLoaded && S.supChecked)) PV.sync(); }
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.3.0', ['Rechnungen kannst du jetzt direkt in der App ansehen und von dort als PDF speichern.', 'Bestätigt der Shop-Admin eine Bestellung, entsteht die Rechnung von selbst und du bekommst eine Nachricht.', 'Fehlen Name und Anschrift für die Rechnung, fragt die App beim Bestätigen nach.']],
   ['1.2.0', ['Artikel oder Größe ausverkauft? Tippe auf „Bescheid geben, wenn wieder da“ und du bekommst eine Nachricht, sobald du wieder bestellen kannst.', 'Deine Vormerkungen stehen unter „Bestellt“ und lassen sich dort entfernen.', 'Verwaltung: Bei jedem Artikel steht, wie viele warten, auch je Größe.']],
   ['1.1.4', ['Verwaltung: Dem Super-Admin fehlten manchmal ausgeschaltete Artikel (auch Testartikel) und Bestellungen. Jetzt sind immer alle da.']],
   ['1.1.3', ['Einstellungen: Auch IBAN, BIC und Bank lassen sich mit einem Tipp aus der Getränke-App übernehmen.']],
@@ -923,7 +925,7 @@ function payHtml(o) {
 const pick = o => o.st === 'x' || o.st === 'done' ? '' : `<div class="note${o.st === 'ready' ? ' ok' : ''}"><b>${o.st === 'ready' ? 'Jetzt abholen' : 'Abholen'}:</b> ${esc((o.st === 'ready' && o.rdy) || o.place || 'Ort und Zeit sagt dir der Shop-Admin.')}</div>`;
 const payRows = (P, adm) => P.length ? `<ul class="hist">${P.slice().sort((a, b) => b.t - a.t).map(p => `<li class="pr-${esc(p.id)}"${p.void ? ' style="opacity:.65"' : ''}><div class="row"><span>${p.void ? '<s>' : ''}${p.amt < 0 ? 'Rückzahlung ' : ''}<b>${eur(Math.abs(p.amt))}</b> · ${p.how === 'bank' ? 'Überweisung' : 'bar'} am ${dayT(p.t)}${p.void ? '</s>' : ''}</span>${adm && !p.void ? `<button type="button" class="lnk" data-a="void" data-id="${esc(p.id)}">Stornieren</button>` : ''}</div>${p.c ? `<small>${esc(p.c)}</small>` : ''}<small>Gebucht von ${esc(p.byName)} am ${dayT(p.at)}</small>${p.void ? `<small>Storniert von ${esc(p.void.byName)} am ${dayT(p.void.t)}: ${esc(p.void.why)}</small>` : ''}</li>`).join('')}</ul>` : '';
 const aInvsOf = nr => S.aInvs.concat((S.aMore.i || []).filter(x => !S.aInvs.some(y => y.id === x.id))).filter(i => i.ord === nr).sort((a, b) => a.seq - b.seq);
-const invBtns = (o, L) => L.filter(i => i.ord === o.nr).sort((a, b) => a.seq - b.seq).map(i => `<button type="button" class="btn sec" data-a="pdf" data-id="${esc(i.id)}">${i.kind === 'x' ? 'Stornorechnung' : 'Rechnung'} ${esc(i.nr)} (PDF)</button>`).join('');
+const invBtns = (o, L) => L.filter(i => i.ord === o.nr).sort((a, b) => a.seq - b.seq).map(i => `<button type="button" class="btn sec" data-a="invV" data-id="${esc(i.id)}">${i.kind === 'x' ? 'Stornorechnung' : 'Rechnung'} ${esc(i.nr)} ansehen</button>`).join('');
 function orderView(o) {
   const P = S.pays.filter(p => p.nr === o.nr), inv = invBtns(o, S.invs), again = o.items.some(x => { const i = itBy(x.id); return i && !closedIt(i) && !isOut(i); });
   return `<button type="button" class="bk" data-a="ordX">‹ Alle Bestellungen</button>${S.fresh === o.id ? `<div class="card done">${CK}<h3>Danke für deine Bestellung!</h3><p class="mut" style="margin:4px 0 0">Der Shop-Admin prüft sie und meldet sich.</p></div>` : ''}
@@ -932,7 +934,28 @@ function orderView(o) {
     ${P.length ? `<div class="card"><h3>Zahlungen</h3>${payRows(P)}</div>` : ''}`;
 }
 
-/* ---------- Rechnung als PDF ---------- */
+/* ---------- Rechnung: Ansicht in der App und PDF ---------- */
+const ibanF = s => String(s || '').replace(/\s/g, '').replace(/(.{4})(?=.)/g, '$1 ');
+// Stand der Zahlung auf der Rechnung: head = Sätze, rows = Bankdaten. Immer der heutige Stand, die Rechnung selbst bleibt unverändert
+function invPay(i, o, P) {
+  if (i.kind === 'x' || !o) return null; const c = i.from || {}, L = P.filter(p => !p.void).sort((a, b) => a.t - b.t), open = openOf(o);
+  if (o.st === 'x') return { head: ['Diese Rechnung wurde storniert' + (o.invx ? ' (Stornorechnung ' + o.invx + ')' : '') + '.'], rows: [] };
+  if (open <= 0) return { head: ['Bezahlt' + (L.length ? ' am ' + dayT(L[L.length - 1].t) : '') + '. Vielen Dank!'], rows: [] };
+  const head = o.paid ? ['Bereits bezahlt: ' + eur(o.paid) + '. Noch offen: ' + eur(open)] : [];
+  if (!c.iban) return { head: head.concat('Bitte bezahle bei der Abholung.'), rows: [] };
+  return { head: head.concat('Bitte überweise ' + eur(open) + (i.due ? ' bis ' + dt(i.due) : '') + (o.pay === 'bar' ? ' oder bezahle bei der Abholung bar. Bankverbindung:' : ' auf:')), rows: [['Empfänger', c.name], ['IBAN', ibanF(c.iban)], ['BIC', c.bic], ['Bank', c.bank], ['Verwendungszweck', zweck(o)]].filter(x => x[1]) };
+}
+const invCtx = id => { const adm = S.view === 'adm', i = (adm ? S.aInvs.concat(S.aMore.i || []) : S.invs).find(x => x.id === id); return i && { i, o: (adm ? aAll() : S.orders).find(x => x.nr === i.ord), P: adm ? aPaysOf(i.ord) : S.pays.filter(p => p.nr === i.ord) }; };
+function invShow(id) {
+  const x = invCtx(id); if (!x) return; const { i } = x, c = i.from || {}, sto = i.kind === 'x', z = invPay(i, x.o, x.P);
+  $('mT').textContent = (sto ? 'Stornorechnung ' : 'Rechnung ') + i.nr; $('mX').textContent = '';
+  $('mB').innerHTML = `<div class="dl"><div class="ivp"><div class="ivh"><div><b>${esc(c.name)}</b><small>${esc(c.addr)}</small></div><div><small>Datum</small>${dayT(i.t)}<small>Bestellung</small>${esc(i.ord)}<small>vom ${dayT(i.ot)}</small>${sto ? `<small>Zu Rechnung</small>${esc(i.ref)}` : ''}</div></div>
+    <small>Rechnung an</small><b>${esc(i.name)}</b><ul>${i.items.map(y => `<li><span>${esc(y.name)}${y.vn ? ' (' + esc(y.vn) + ')' : ''}<small>${y.q} × ${eur(y.p)}</small></span><span>${eur((sto ? -1 : 1) * y.p * y.q)}</span></li>`).join('')}</ul>
+    <div class="ivs"><b>${sto ? 'Gutschrift' : 'Rechnungsbetrag'}</b><b>${eur(i.sum)}</b></div>${i.tax ? `<p>${esc(i.tax)}</p>` : ''}${z ? z.head.map(t => `<p><b>${esc(t)}</b></p>`).join('') + (z.rows.length ? `<dl>${z.rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : '') : ''}${i.note ? `<p><small>${esc(i.note)}</small></p>` : ''}</div>
+    <div class="btns"><button type="button" class="btn sec" id="acX">Schließen</button><button type="button" class="btn" id="ivD">Als PDF</button></div></div>`;
+  $('acX').onclick = () => { $('modal').hidden = true; }; $('ivD').onclick = async e => { const b = e.currentTarget; b.disabled = true; await pdfOpen(id); b.disabled = false; };
+  $('modal').hidden = false; $('modal').firstElementChild.scrollTop = 0; $('acX').focus({ preventScroll: true });
+}
 async function invoicePdf(i, o, P) {
   await payLib(); const D = wexPay.pdf(), c = i.from || {}, R = 547, M = D.M, neg = i.kind === 'x' ? -1 : 1, sd = t => dayT(t);
   const wrap = (s, sz, w) => { const out = []; String(s || '').split('\n').forEach(l => { let a = ''; l.split(' ').forEach(x => { if (a && D.tw(a + ' ' + x, sz) > w) { out.push(a); a = x; } else a = a ? a + ' ' + x : x; }); out.push(a); }); return out; };
@@ -944,15 +967,8 @@ async function invoicePdf(i, o, P) {
   i.items.forEach(x => { const L = wrap(x.name + (x.vn ? ' (' + x.vn + ')' : ''), 10, 300); D.need(16 + 12 * L.length); D.y -= 15; D.text(390, String(x.q), 10, { right: 1 }); D.text(468, eur(x.p), 10, { right: 1 }); D.text(R, eur(neg * x.p * x.q), 10, { right: 1 }); L.forEach((l, k) => { if (k) D.y -= 12; D.text(M, l, 10); }); D.y -= 6; D.line(M, R, .3); });
   D.need(150); D.y -= 20; D.text(468, i.kind === 'x' ? 'Gutschrift' : 'Rechnungsbetrag', 12, { bold: 1, right: 1 }); D.text(R, eur(i.sum), 12, { bold: 1, right: 1 });
   if (i.tax) { D.y -= 24; wrap(i.tax, 9.5, R - M).forEach(l => { D.text(M, l, 9.5); D.y -= 12; }); }
-  if (i.kind !== 'x' && o) {
-    const L = P.filter(p => !p.void).sort((a, b) => a.t - b.t), open = o.st === 'x' ? 0 : openOf(o); D.y -= 22;
-    if (o.st === 'x') D.text(M, 'Diese Rechnung wurde storniert' + (o.invx ? ' (Stornorechnung ' + o.invx + ')' : '') + '.', 10.5, { bold: 1 });
-    else if (open <= 0) D.text(M, 'Bezahlt' + (L.length ? ' am ' + sd(L[L.length - 1].t) : '') + '. Vielen Dank!', 10.5, { bold: 1 });
-    else {
-      if (o.paid) { D.text(M, 'Bereits bezahlt: ' + eur(o.paid) + '. Noch offen: ' + eur(open), 10.5, { bold: 1 }); D.y -= 18; }
-      if (c.iban) { D.text(M, 'Bitte überweise ' + eur(open) + (i.due ? ' bis ' + dt(i.due) : '') + ' auf:', 10.5, { bold: 1 }); [['Empfänger', c.name], ['IBAN', wexPay.ibanFmt(c.iban)], ['BIC', c.bic], ['Bank', c.bank], ['Verwendungszweck', zweck(o)]].forEach(([k, v]) => { if (v) { D.y -= 15; D.text(M, k, 9.5, { gray: .4 }); D.text(M + 110, v, 10); } }); } else D.text(M, 'Bitte bezahle bei der Abholung.', 10.5, { bold: 1 });
-    }
-  }
+  const z = invPay(i, o, P);
+  if (z) { D.y -= 22; z.head.forEach((t, k) => { if (k) D.y -= 18; D.text(M, t, 10.5, { bold: 1 }); }); z.rows.forEach(([k, v]) => { D.y -= 15; D.text(M, k, 9.5, { gray: .4 }); D.text(M + 110, v, 10); }); }
   if (i.note) { D.need(40); D.y -= 28; wrap(i.note, 9, R - M).forEach(l => { D.text(M, l, 9, { gray: .35 }); D.y -= 12; }); }
   return D.build();
 }
@@ -962,8 +978,8 @@ async function giveFile(name, blob) {
   download(name, blob); toast('Datei gespeichert.');
 }
 async function pdfOpen(id) {
-  const adm = S.view === 'adm', i = (adm ? S.aInvs.concat(S.aMore.i || []) : S.invs).find(x => x.id === id); if (!i) return; const o = (adm ? aAll() : S.orders).find(x => x.nr === i.ord);
-  try { await giveFile((i.kind === 'x' ? 'Stornorechnung_' : 'Rechnung_') + i.nr + '.pdf', await invoicePdf(i, o, adm ? aPaysOf(i.ord) : S.pays.filter(p => p.nr === i.ord))); } catch (e) { console.error(e); toast('Fehler: Das PDF konnte nicht erstellt werden.', true); }
+  const x = invCtx(id); if (!x) return; const { i, o, P } = x;
+  try { await giveFile((i.kind === 'x' ? 'Stornorechnung_' : 'Rechnung_') + i.nr + '.pdf', await invoicePdf(i, o, P)); } catch (e) { console.error(e); toast('Fehler: Das PDF konnte nicht erstellt werden.', true); }
 }
 
 /* ---------- Verwaltung (Shop-Admin) ---------- */
@@ -993,7 +1009,7 @@ function aOrder(o) {
     ${o.st === 'x' ? '' : `<div class="btns">${nx ? `<button type="button" class="btn" data-a="st" data-st="${nx[0]}" data-id="${id}" ${dis}>${nx[1]}</button>` : ''}${i > 0 ? `<button type="button" class="btn sec sm" data-a="st" data-st="${FLOW[i - 1]}" data-id="${id}" ${dis}>Zurück auf „${STN[FLOW[i - 1]]}“</button>` : ''}</div>`}</div>
     <div class="card"><h3 style="margin-bottom:10px">Artikel</h3>${itemsHtml(o)}${sumHtml(o)}</div>
     <div class="card"><h3>Kasse</h3>${payRows(P, true) || '<p class="mut" style="margin:4px 0 0">Noch keine Zahlung.</p>'}<div class="btns">${n > 0 ? `<button type="button" class="btn" data-a="pay" data-id="${id}" ${dis}>Zahlung buchen</button>` : ''}${(o.paid || 0) > 0 ? `<button type="button" class="btn sec sm" data-a="back" data-id="${id}" ${dis}>Rückzahlung buchen</button>` : ''}</div>
-    <h3 style="margin-top:16px">Rechnung</h3><div class="btns">${inv || (o.st === 'x' ? '<p class="mut" style="margin:0">Keine Rechnung.</p>' : `<button type="button" class="btn sec" data-a="inv" data-id="${id}" ${dis || (o.st === 'neu' ? 'disabled data-why="Bitte bestätige die Bestellung zuerst."' : '')}>Rechnung erstellen</button>`)}</div>${S.isSuper && inv ? `<div class="btns">${aInvsOf(o.nr).map(x => `<button type="button" class="btn sm dng" data-a="invD" data-id="${esc(x.id)}" ${dis}>${esc(x.nr)} entfernen</button>`).join('')}</div>` : ''}${(o.invd || []).map(x => `<p class="mut" style="margin:8px 0 0;font-size:.86rem">${esc(x.nr)} entfernt von ${esc(x.n)} am ${dayT(x.t)}</p>`).join('')}</div>
+    <h3 style="margin-top:16px">Rechnung</h3><div class="btns">${inv || (o.st === 'x' ? '<p class="mut" style="margin:0">Keine Rechnung.</p>' : `<button type="button" class="btn sec" data-a="inv" data-id="${id}" ${dis || (o.st === 'neu' ? 'disabled data-why="Bitte bestätige die Bestellung zuerst."' : '')}>Rechnung erstellen</button>${o.st === 'neu' ? '<p class="mut" style="margin:0;font-size:.88rem">Entsteht beim Bestätigen von selbst.</p>' : ''}`)}</div>${S.isSuper && inv ? `<div class="btns">${aInvsOf(o.nr).map(x => `<button type="button" class="btn sm dng" data-a="invD" data-id="${esc(x.id)}" ${dis}>${esc(x.nr)} entfernen</button>`).join('')}</div>` : ''}${(o.invd || []).map(x => `<p class="mut" style="margin:8px 0 0;font-size:.86rem">${esc(x.nr)} entfernt von ${esc(x.n)} am ${dayT(x.t)}</p>`).join('')}</div>
     <div class="card"><h3>Interner Kommentar</h3><p class="mut" style="margin:2px 0 6px;font-size:.86rem">Sehen nur Shop-Admins und der Super-Admin.</p>${S.note && S.note.nr === o.id && S.note.x ? `<div class="note" style="white-space:pre-line">${esc(S.note.x)}<br><small class="mut">${esc(S.note.byName)}, ${dayT(S.note.t)}</small></div>` : ''}<div class="btns"><button type="button" class="btn sec sm" data-a="note" data-id="${id}">${S.note && S.note.nr === o.id && S.note.x ? 'Ändern' : 'Kommentar schreiben'}</button></div></div>
     <div class="card"><details data-k="h${id}"><summary>Verlauf</summary><ul class="hist">${(o.h || []).slice().reverse().map(h => `<li>${STN[h.s]}${h.x ? ': ' + esc(h.x) : ''}<small>${esc(h.n)}, ${dayH(h.t)}</small></li>`).join('')}</ul></details>${o.st === 'x' ? '' : `<div class="btns"><button type="button" class="btn dng" data-a="aCancel" data-id="${id}" ${dis}>Bestellung stornieren</button></div>`}</div>`;
 }
@@ -1010,7 +1026,9 @@ async function payDlg(o, back) {
 async function setStatus(o, st) {
   let txt = ''; if (st === 'ready' && FLOW.indexOf(o.st) < 2) { const v = await dlg('Abholbereit', o.name + ' bekommt eine Nachricht.', `<label for="rdT">Wo und wann?</label><textarea id="rdT" name="txt" maxlength="200" rows="3">${esc(o.place || '')}</textarea>`, 'Abholbereit melden'); if (!v) return; txt = v.txt; }
   if (st === 'done' && openOf(o) > 0) { const a = await ask('Noch ' + eur(openOf(o)) + ' offen', 'Die Bestellung ist noch nicht ganz bezahlt. Trotzdem als abgeholt eintragen?\nWenn du gerade Geld bekommen hast, buche zuerst die Zahlung.', 'Trotzdem abgeholt'); if (!a) return; }
-  await run(() => api('status', { nr: o.nr, st, txt }), st === 'ok' ? 'Bestätigt.' : st === 'ready' ? 'Als abholbereit gemeldet.' : st === 'done' ? 'Als abgeholt eingetragen.' : 'Geändert.');
+  if (st === 'ok' && o.st === 'neu' && !o.inv && o.sum > 0 && !(S.cfg.name && S.cfg.addr) && !await ask('Ohne Rechnung bestätigen?', 'Für die Rechnung fehlen Name und Anschrift (Einstellungen → Rechnung). Du kannst sie später bei der Bestellung erstellen.', 'Trotzdem bestätigen')) return;
+  let r = null;
+  if (await run(async () => { r = await api('status', { nr: o.nr, st, txt }); }) && r) toast(r.inv ? 'Bestätigt. Rechnung ' + r.inv + ' ist erstellt.' : r.noinv ? 'Bestätigt, aber noch ohne Rechnung: Bitte Name und Anschrift eintragen.' : st === 'ok' ? 'Bestätigt.' : st === 'ready' ? 'Als abholbereit gemeldet.' : st === 'done' ? 'Als abgeholt eingetragen.' : 'Geändert.', !!r.noinv);
 }
 const pickRows = () => { const m = new Map(); aAll().filter(o => o.st === 'neu' || o.st === 'ok').forEach(o => o.items.forEach(x => { const k = x.name + '|' + x.vn, y = m.get(k) || { name: x.name, vn: x.vn, q: 0, st: x.st }; y.q += x.q; m.set(k, y); })); return [...m.values()].sort((a, b) => a.name.localeCompare(b.name, 'de') || a.vn.localeCompare(b.vn, 'de', { numeric: true })); };
 function pickDlg() {
@@ -1027,7 +1045,7 @@ function aKasse(err, top) {
   return `<div class="view">${err}${top}<div class="row" style="margin-bottom:10px"><h2>Shop-Kasse ${S.year}</h2>${ySel()}</div><div class="ks"><div class="kk"><b>${eur(sum)}</b><small>bestellt (${ok.length})</small></div><div class="kk"><b>${eur(inn)}</b><small>eingenommen</small></div><div class="kk"><b>${eur(off)}</b><small>noch offen</small></div><div class="kk"><b>${eur(back)}</b><small>zurückzuzahlen</small></div></div>
     <div class="two"><div>${B.length ? `<div class="card"><h3>Rückzahlungen nötig</h3>${oL(B)}</div>` : ''}<div class="card"><h3>Noch offen</h3>${D.length ? oL(D) : '<p class="mut" style="margin:4px 0 0">Alles bezahlt.</p>'}</div>${T.length ? `<div class="card"><h3>Meistverkauft</h3><ul class="hist">${T.map(([n, t]) => `<li><div class="row"><span>${esc(n)}</span><span>${t.q}× · ${eur(t.s)}</span></div></li>`).join('')}</ul></div>` : ''}</div>
     <div><div class="card"><h3>Zahlungen</h3>${S.aPays.length ? `<ul class="hist">${S.aPays.slice().sort((a, b) => b.t - a.t).slice(0, 60).map(p => `<li${p.void ? ' style="opacity:.6"' : ''}><div class="row"><span>${p.void ? '<s>' : ''}${esc(p.name)}${p.void ? '</s> storniert' : ''}<small>${dayT(p.t)} · ${p.how === 'bank' ? 'Überweisung' : 'bar'} · ${esc(p.nr)}</small></span><b>${eur(p.amt)}</b></div></li>`).join('')}</ul>${S.aPays.length > 60 ? '<p class="mut">Die letzten 60. Alle stehen in der Datei.</p>' : ''}` : '<p class="mut" style="margin:4px 0 0">Noch keine.</p>'}</div>
-    ${S.aInvs.length ? `<div class="card"><details data-k="ri"><summary>Rechnungen (${S.aInvs.length})</summary><ul class="hist">${S.aInvs.slice().sort((a, b) => b.seq - a.seq).map(i => `<li class="ri"><button type="button" class="ob" style="border:0;background:transparent;padding:0" data-a="pdf" data-id="${esc(i.id)}"><span class="cm"><b>${esc(i.nr)}${i.kind === 'x' ? ' (Storno)' : ''}</b><small>${esc(i.name)} · ${dayT(i.t)}</small></span><b>${eur(i.sum)}</b></button>${S.isSuper ? `<button type="button" class="btn sm dng" data-a="invD" data-id="${esc(i.id)}" aria-label="${esc(i.nr)} entfernen" ${S.busy ? 'disabled' : ''}>Entfernen</button>` : ''}</li>`).join('')}</ul></details></div>` : ''}<div class="btns"><button type="button" class="btn sec" data-a="csvP">Zahlungen als Tabelle</button><button type="button" class="btn sec" data-a="csvO">Bestellungen als Tabelle</button></div></div></div></div>`;
+    ${S.aInvs.length ? `<div class="card"><details data-k="ri"><summary>Rechnungen (${S.aInvs.length})</summary><ul class="hist">${S.aInvs.slice().sort((a, b) => b.seq - a.seq).map(i => `<li class="ri"><button type="button" class="ob" style="border:0;background:transparent;padding:0" data-a="invV" data-id="${esc(i.id)}"><span class="cm"><b>${esc(i.nr)}${i.kind === 'x' ? ' (Storno)' : ''}</b><small>${esc(i.name)} · ${dayT(i.t)}</small></span><b>${eur(i.sum)}</b></button>${S.isSuper ? `<button type="button" class="btn sm dng" data-a="invD" data-id="${esc(i.id)}" aria-label="${esc(i.nr)} entfernen" ${S.busy ? 'disabled' : ''}>Entfernen</button>` : ''}</li>`).join('')}</ul></details></div>` : ''}<div class="btns"><button type="button" class="btn sec" data-a="csvP">Zahlungen als Tabelle</button><button type="button" class="btn sec" data-a="csvO">Bestellungen als Tabelle</button></div></div></div></div>`;
 }
 const csv = (name, R) => giveFile(name, new Blob(['\ufeff' + R.map(r => r.map(x => { x = typeof x === 'number' ? x.toFixed(2).replace('.', ',') : String(x == null ? '' : x); if (/^[=+@\t\r]|^-(?![\d,]+$)/.test(x)) x = "'" + x; return /[";\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
 /* Testartikel: zum Ausprobieren, feste Kennungen test-1 … (daran erkennt sie die App). Neu angelegt sind sie ausgeschaltet */
@@ -1164,7 +1182,7 @@ document.addEventListener('click', async ev => {
     case 'ordX': S.ord = ''; S.fresh = ''; render(); scrollTo({ top: 0 }); return;
     case 'copy': return copyT(b.dataset.t, b.dataset.k);
     case 'told': return run(() => api('told', { nr: id, on: b.dataset.on === '1' }), b.dataset.on === '1' ? 'Danke, der Shop-Admin weiß Bescheid.' : 'Meldung zurückgenommen.', b);
-    case 'pdf': return pdfOpen(id);
+    case 'invV': return invShow(id);
     case 'again': { let n = 0; mine().items.forEach(x => { const it = itBy(x.id); if (!it || closedIt(it) || !vKeys(it).includes(x.v)) return; const q = Math.min(x.q, maxQ(x.id, x.v) - inCart(x.id, x.v)); if (q > 0) { cartAdd(x.id, x.v, q); n += q; } }); toast(n ? plural(n, 'Artikel', 'Artikel') + ' im Warenkorb.' : 'Davon ist nichts mehr verfügbar.', !n); if (n) go('cart'); return; }
     case 'cancel': { const o = mine(); if (!await ask('Bestellung stornieren?', o.nr + ' über ' + eur(o.sum) + ' wird storniert.' + (o.paid ? ' Bereits bezahltes Geld bekommst du zurück.' : ''), 'Stornieren', true)) return; if (await run(() => api('cancel', { nr: id }), 'Bestellung storniert.')) binDrop(document.querySelector('.sd .card') || b); return; }
     case 'adm': edRead(); cfRead(); S.adm = b.dataset.t; S.aord = ''; S.cf = null; if (S.adm === 'set' && S.isSuper && S.admins.length && !S.users) loadUsers().then(() => { cfRead(); render(true); }).catch(() => {}); render(true); scrollTo({ top: 0 }); return;
