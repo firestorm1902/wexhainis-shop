@@ -496,7 +496,7 @@ const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www
 window.WEX_DEMO = { k: 'sh', tracks: [['member', 'Shop: aussuchen, bestellen, bezahlen', 'Größe wählen, Warenkorb, Abholen und Bezahlen, Bestellung stornieren']] };   // Übungen (Schritte: demo/guide.js)
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.1.4';
+const APP_VERSION = '1.2.0';
 const STN = { neu: 'Bestellt', ok: 'Bestätigt', ready: 'Abholbereit', done: 'Abgeholt', x: 'Storniert' }, FLOW = ['neu', 'ok', 'ready', 'done'];
 const API = 'https://europe-west3-wexhainis-getraenkestrichliste.cloudfunctions.net/shopApi';
 const $ = id => document.getElementById(id);
@@ -521,7 +521,7 @@ const CK = '<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><circle cx="1
 let F, db, auth;
 const S = {
   user: null, me: null, meLoaded: false, isSuper: false, view: 'shop', busy: false, err: '', users: null,
-  items: [], stock: {}, cfg: {}, admins: [], orders: [], pays: [], invs: [], loaded: {}, q: '', cat: '', ps: null, ord: '', fresh: '', imgs: {},
+  items: [], stock: {}, cfg: {}, admins: [], orders: [], pays: [], invs: [], want: [], aWant: [], loaded: {}, q: '', cat: '', ps: null, ord: '', fresh: '', imgs: {},
   adm: 'best', aL: {}, aPays: [], aInvs: [], aMore: {}, year: new Date().getFullYear(), af: 'todo', aq: '', aord: '', note: null, edit: null, cf: null
 };
 const unsub = {};
@@ -594,6 +594,7 @@ const payLib = () => window.wexPay ? Promise.resolve() : new Promise((res, rej) 
 const itBy = id => S.items.find(x => x.id === id), itSort = L => L.slice().sort((a, b) => (a.sort || 0) - (b.sort || 0) || a.name.localeCompare(b.name, 'de'));
 const vKeys = it => (it.vars || []).length ? it.vars.map(v => v.k) : ['_'], vOf = (it, k) => (it.vars || []).find(v => v.k === k), vPrice = (it, k) => { const v = vOf(it, k); return v && typeof v.p === 'number' ? v.p : it.price; };
 const stockOf = (id, k) => { const n = (S.stock[id] || {})[k]; return typeof n === 'number' ? n : null; };   // null = auf Bestellung, kein Limit
+const wantOf = (id, k) => S.want.find(w => w.i === id && w.v === k), wantN = (id, k) => S.aWant.filter(w => w.i === id && (k == null || w.v === k)).length;   // Vormerkungen: eigene · alle (Verwaltung)
 const closedIt = it => !!it.until && it.until < todayISO();
 const isOut = it => vKeys(it).every(k => stockOf(it.id, k) === 0);
 const shopZu = () => S.cfg.open === false;
@@ -658,6 +659,7 @@ let PV = null;   // Datenschutz (WexBase wexPrivacy), Text und Verwaltung gemein
 function dsSync() { if (!db || !F || !window.wexPrivacy) return; PV = PV || wexPrivacy({ app: 'sh', F, db, user: () => S.user, me: () => S.me, isSuper: () => S.isSuper }); if (!S.user || (S.meLoaded && S.supChecked)) PV.sync(); }
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.2.0', ['Artikel oder Größe ausverkauft? Tippe auf „Bescheid geben, wenn wieder da“ und du bekommst eine Nachricht, sobald du wieder bestellen kannst.', 'Deine Vormerkungen stehen unter „Bestellt“ und lassen sich dort entfernen.', 'Verwaltung: Bei jedem Artikel steht, wie viele warten, auch je Größe.']],
   ['1.1.4', ['Verwaltung: Dem Super-Admin fehlten manchmal ausgeschaltete Artikel (auch Testartikel) und Bestellungen. Jetzt sind immer alle da.']],
   ['1.1.3', ['Einstellungen: Auch IBAN, BIC und Bank lassen sich mit einem Tipp aus der Getränke-App übernehmen.']],
   ['1.1.2', ['Einstellungen: Name und Anschrift für die Rechnung lassen sich mit einem Tipp aus der Getränke-App übernehmen.']],
@@ -688,7 +690,7 @@ async function initFirebase() {
   F.onAuthStateChanged(auth, async u => {
     if (u && !u.isAnonymous && !introTried) { introTried = true; try { if (window.wexIntro && wexIntro.auto) wexIntro.auto({ name: () => myName(), ready: () => S.meLoaded, load: () => F.getDoc(F.doc(db, 'config', 'intro')).then(x => x.exists() ? x.data() : null) }); } catch (e) {} }   // Intro beim Öffnen der App
     S.authKnown = true; Object.keys(unsub).forEach(stop);
-    Object.assign(S, { user: u, me: null, meLoaded: false, isSuper: false, supChecked: false, users: null, items: [], stock: {}, cfg: {}, admins: [], orders: [], pays: [], invs: [], loaded: {}, imgs: {}, aL: {}, aPays: [], aInvs: [], aMore: {}, note: null, edit: null, cf: null, ord: '', aord: '', fresh: '', err: '' });
+    Object.assign(S, { user: u, me: null, meLoaded: false, isSuper: false, supChecked: false, users: null, items: [], stock: {}, cfg: {}, admins: [], orders: [], pays: [], invs: [], want: [], aWant: [], loaded: {}, imgs: {}, aL: {}, aPays: [], aInvs: [], aMore: {}, note: null, edit: null, cf: null, ord: '', aord: '', fresh: '', err: '' });
     footRender(); if (!u) { render(); return; }
     render();
     unsub.me = F.onSnapshot(F.doc(db, 'users', u.uid), snap => { S.me = snap.exists() ? snap.data() : null; if (window.wexHubGo && wexHubGo(S.me)) return; S.meLoaded = true; sync(); render(); dsSync(); }, e => { S.meLoaded = true; S.err = 'Profil: ' + errMsg(e); render(); });
@@ -715,6 +717,7 @@ function sync() {
   unsub.ord = F.onSnapshot(C('shopOrders', W), s => { S.orders = docs(s).sort((a, b) => b.t - a.t); S.loaded.ord = true; render(); }, fail('Bestellungen'));
   unsub.pays = F.onSnapshot(C('shopPays', W), s => { S.pays = docs(s); render(); }, e => console.warn('Zahlungen', e));
   unsub.invs = F.onSnapshot(C('shopInv', W), s => { S.invs = docs(s); render(); }, e => console.warn('Rechnungen', e));
+  unsub.want = F.onSnapshot(C('shopWant', W), s => { S.want = docs(s); render(); }, e => console.warn('Vormerkungen', e));
   // „Update erzwingen“ aus der Admin-App (config/shopapp.force): beim ersten Lesen nur merken, bei späterer Änderung neu laden
   let forceSeen = null;
   unsub.app = F.onSnapshot(F.doc(db, 'config', 'shopapp'), s => { const v = (s.exists() && +s.data().force) || 0; if (forceSeen === null || v <= forceSeen) { forceSeen = v; return; } forceSeen = v; UPD.check().finally(() => setTimeout(() => UPD.want(), 1500)); }, () => {});
@@ -728,10 +731,11 @@ function itemsOn() {
 }
 // Verwaltung: gewähltes Jahr, dazu alles Offene aus anderen Jahren
 function admOn() {
-  const k = isAdm() ? String(S.year) : ''; if (k === admKey) return; admKey = k; ['aY', 'aS', 'aD', 'aP', 'aI'].forEach(stop); S.aL = {}; S.aPays = []; S.aInvs = []; if (!k) return;
+  const k = isAdm() ? String(S.year) : ''; if (k === admKey) return; admKey = k; ['aY', 'aS', 'aD', 'aP', 'aI', 'aW'].forEach(stop); S.aL = {}; S.aWant = []; S.aPays = []; S.aInvs = []; if (!k) return;
   const L = (n, q) => { unsub[n] = F.onSnapshot(q, s => { S.aL[n] = docs(s); render(); }, e => { S.err = 'Bestellungen: ' + errMsg(e); render(); }); }, Y = F.where('year', '==', S.year);
   L('aY', C('shopOrders', Y)); L('aS', C('shopOrders', F.where('st', 'in', ['neu', 'ok', 'ready']))); L('aD', C('shopOrders', F.where('due', '==', true)));
   unsub.aP = F.onSnapshot(C('shopPays', Y), s => { S.aPays = docs(s); render(); }, e => console.warn('Zahlungen', e));
+  unsub.aW = F.onSnapshot(C('shopWant'), s => { S.aWant = docs(s); render(); }, e => console.warn('Vormerkungen', e));
   unsub.aI = F.onSnapshot(C('shopInv', Y), s => { S.aInvs = docs(s); render(); }, e => console.warn('Rechnungen', e));
 }
 const aAll = () => { const m = new Map(); ['aD', 'aS', 'aY'].forEach(k => (S.aL[k] || []).forEach(o => m.set(o.id, o))); return [...m.values()].sort((a, b) => b.t - a.t); };
@@ -786,9 +790,10 @@ function render(force) {
   psDraw();
 }
 const go = (v, o) => { S.view = v; Object.assign(S, { ord: '', aord: '', edit: null, cf: null, fresh: '' }, o || {}); if (o && o.aord) noteOn(o.aord); render(); scrollTo({ top: 0 }); };
-/* Ziel einer Push: o:Nr. = eigene Bestellung, adm:Nr. = Verwaltung */
+/* Ziel einer Push: o:Nr. = eigene Bestellung, adm:Nr. = Verwaltung, i:Artikel = Artikel öffnen */
 let goTo = (() => { try { const g = new URLSearchParams(location.search).get('go') || ''; if (g) history.replaceState(history.state, '', location.pathname + location.hash); return g.replace(/^sh:/, ''); } catch (e) { return ''; } })();
 function openGo(g) {
+  const a = /^i:([\w-]+)$/.exec(g); if (a) { go('shop'); if (itBy(a[1])) psOpen(a[1]); else toast('Der Artikel ist gerade nicht im Shop.', true); return true; }
   const m = /^(o|adm):(S-\d{4}-\d+)$/.exec(g); if (!m) { if (g === 'adm' && isAdm()) { go('adm', { adm: 'best' }); return true; } return false; }
   const mine = S.orders.some(o => o.id === m[2]), adm = m[1] === 'adm' && isAdm(); if (adm) go('adm', { adm: 'best', af: 'all', aord: m[2] }); else if (mine) go('orders', { ord: m[2] }); else go('orders'); return true;
 }
@@ -817,7 +822,7 @@ function renderGate(app) {
 
 /* ---------- Shop ---------- */
 function tagOf(it) {
-  if (closedIt(it)) return ['Bestellschluss vorbei']; if (isOut(it)) return ['Ausverkauft'];
+  if (closedIt(it)) return ['Bestellschluss vorbei']; if (isOut(it)) return [vKeys(it).some(k => wantOf(it.id, k)) ? '🔔 Vorgemerkt' : 'Ausverkauft'];
   const L = vKeys(it).map(k => stockOf(it.id, k)); if (it.until) return ['Bis ' + dt(it.until).slice(0, 6), 'w'];
   if (L.every(n => n != null)) { const s = L.reduce((a, n) => a + n, 0); if (s <= 3) return ['Nur noch ' + s, 'w']; } else if (L.every(n => n == null)) return null; return null;
 }
@@ -848,13 +853,13 @@ function psClose() { if (!S.ps) return; S.ps = null; $('ps').hidden = true; try 
 function psDraw() {
   const p = S.ps; if (!p) return; const it = itBy(p.id); if (!it || (it.on === false && !isAdm())) return psClose();
   const big = S.imgs[p.id] || [], G = big.length ? big : it.img ? [it.img] : [], vars = it.vars || [], has = p.v ? inCart(p.id, p.v) : 0, left = p.v ? maxQ(p.id, p.v) - has : 50, zu = shopZu(), cl = closedIt(it), out = isOut(it);
-  p.q = Math.max(1, Math.min(p.q, Math.max(1, left))); const st = p.v ? stockOf(p.id, p.v) : null, dis = zu || cl || out || (p.v && left < 1) || it.on === false;
-  const btn = it.on === false ? 'Nicht sichtbar' : zu ? 'Shop geschlossen' : cl ? 'Bestellschluss vorbei' : out ? 'Ausverkauft' : !p.v ? (it.vl || 'Auswahl') + ' wählen' : left < 1 ? (st === 0 ? 'Ausverkauft' : 'Alles im Warenkorb') : 'In den Warenkorb · ' + eur(vPrice(it, p.v) * p.q);
+  p.q = Math.max(1, Math.min(p.q, Math.max(1, left))); const st = p.v ? stockOf(p.id, p.v) : null, wn = !!p.v && st === 0 && !cl && it.on !== false, wt = wn && wantOf(p.id, p.v), dis = zu || cl || out || !p.v || left < 1 || it.on === false;
+  const btn = it.on === false ? 'Nicht sichtbar' : zu ? 'Shop geschlossen' : cl ? 'Bestellschluss vorbei' : !p.v ? (it.vl || 'Auswahl') + ' wählen' : left < 1 ? (st === 0 ? 'Ausverkauft' : 'Alles im Warenkorb') : 'In den Warenkorb · ' + eur(vPrice(it, p.v) * p.q);
   const html = `<button type="button" class="psx" data-a="psx" aria-label="Schließen">✕</button><div class="pss"><div class="gal" id="gal">${G.map((g, i) => `<span><img src="${esc(g)}" alt="${esc(it.name)}${G.length > 1 ? ', Bild ' + (i + 1) : ''}"></span>`).join('') || `<span>${svg(ICON.shirt, 96)}</span>`}</div>${G.length > 1 ? `<div class="gth">${G.map((g, i) => `<button type="button" class="${p.n === i ? 'on' : ''}" data-a="gal" data-n="${i}" aria-label="Bild ${i + 1}"><img src="${esc(g)}" alt=""></button>`).join('')}</div>` : ''}
     <div class="psb"><h2 id="psT">${esc(it.name)}</h2><div class="big">${p.v ? eur(vPrice(it, p.v)) : priceTx(it)}</div>${it.desc ? `<p>${esc(it.desc)}</p>` : ''}
-    ${vars.length ? `<div class="lbl2">${esc(it.vl || 'Auswahl')}</div><div class="vs" role="group" aria-label="${esc(it.vl || 'Auswahl')}">${vars.map(v => { const n = stockOf(p.id, v.k), no = n === 0; return `<button type="button" class="vb${p.v === v.k ? ' on' : ''}${no ? ' no' : ''}" data-a="var" data-k="${esc(v.k)}" aria-pressed="${p.v === v.k}" ${no ? 'disabled' : ''}><span>${esc(v.n)}</span>${no ? '<small>ausverkauft</small>' : typeof v.p === 'number' && v.p !== it.price ? '<small>' + eur(v.p) + '</small>' : ''}</button>`; }).join('')}</div>` : ''}
-    <p class="mut" style="margin:12px 0 0;font-size:.9rem">${it.until && !cl ? 'Bestellbar bis ' + dt(it.until) + '. ' : ''}${out || cl ? '' : p.v ? (st == null ? 'Wird auf Bestellung besorgt.' : st <= 5 ? 'Nur noch ' + st + ' da.' : 'Auf Lager.') : ''}${has ? ' ' + has + '× schon im Warenkorb.' : ''}</p></div></div>
-    <div class="psf"><span class="stp"><button type="button" data-a="qm" aria-label="Weniger" ${p.q <= 1 ? 'disabled' : ''}>−</button><b aria-live="polite">${p.q}</b><button type="button" data-a="qp" aria-label="Mehr" ${p.q >= left ? 'disabled' : ''}>+</button></span><button type="button" class="btn" data-a="add" ${dis ? 'disabled' : ''}>${esc(btn)}</button></div>`;
+    ${vars.length ? `<div class="lbl2">${esc(it.vl || 'Auswahl')}</div><div class="vs" role="group" aria-label="${esc(it.vl || 'Auswahl')}">${vars.map(v => { const n = stockOf(p.id, v.k), no = n === 0; return `<button type="button" class="vb${p.v === v.k ? ' on' : ''}${no ? ' no' : ''}" data-a="var" data-k="${esc(v.k)}" aria-pressed="${p.v === v.k}" ><span>${esc(v.n)}</span>${no ? '<small>' + (wantOf(p.id, v.k) ? '🔔 vorgemerkt' : 'ausverkauft') + '</small>' : typeof v.p === 'number' && v.p !== it.price ? '<small>' + eur(v.p) + '</small>' : ''}</button>`; }).join('')}</div>` : ''}
+    <p class="mut" style="margin:12px 0 0;font-size:.9rem">${it.until && !cl ? 'Bestellbar bis ' + dt(it.until) + '. ' : ''}${cl || it.on === false ? '' : wn ? (wt ? 'Vorgemerkt. Du bekommst eine Nachricht, sobald es wieder da ist.' : 'Gerade ausverkauft. Wir geben dir gern Bescheid, wenn es wieder da ist.') : out ? 'Gerade ausverkauft. Tippe auf deine Auswahl, dann geben wir dir Bescheid, wenn es wieder da ist.' : p.v ? (st == null ? 'Wird auf Bestellung besorgt.' : st <= 5 ? 'Nur noch ' + st + ' da.' : 'Auf Lager.') : ''}${has ? ' ' + has + '× schon im Warenkorb.' : ''}</p></div></div>
+    <div class="psf">${wn ? `<button type="button" class="btn${wt ? ' sec' : ''}" data-a="want" data-id="${esc(p.id)}" data-k="${esc(p.v)}" ${S.busy ? 'disabled' : ''}>${wt ? 'Vormerkung entfernen' : '🔔 Bescheid geben, wenn wieder da'}</button></div>` : `<span class="stp"><button type="button" data-a="qm" aria-label="Weniger" ${p.q <= 1 ? 'disabled' : ''}>−</button><b aria-live="polite">${p.q}</b><button type="button" data-a="qp" aria-label="Mehr" ${p.q >= left ? 'disabled' : ''}>+</button></span><button type="button" class="btn" data-a="add" ${dis ? 'disabled' : ''}>${esc(btn)}</button></div>`}`;
   if (p.h === html) return; p.h = html; if (window.wexPatch) wexPatch($('psc'), html); else $('psc').innerHTML = html;
   const g = $('gal'); if (g && !g.onscroll) g.onscroll = () => { const n = Math.round(g.scrollLeft / (g.clientWidth || 1)); if (S.ps && n !== S.ps.n) { S.ps.n = n; psDraw(); } };
 }
@@ -888,10 +893,19 @@ async function placeOrder() {
 /* ---------- Meine Bestellungen ---------- */
 const duePill = o => { const n = openOf(o); return n > 0 ? `<span class="pill due">${eur(n)} offen</span>` : n < 0 ? `<span class="pill due">${eur(-n)} Rückzahlung</span>` : o.st !== 'x' && o.sum > 0 ? '<span class="pill paid">bezahlt</span>' : ''; };
 const oRow = (o, on, a, nm) => `<button type="button" class="card ob${on ? ' on' : ''}" data-a="${a}" data-id="${esc(o.id)}">${thumb((o.items[0] || {}).id)}<span class="cm"><b>${nm ? esc(o.name) : esc(o.nr)}</b><small>${nm ? esc(o.nr) + ' · ' : ''}${dayT(o.t)} · ${cntOf(o)} · ${eur(o.sum)}</small><span style="display:flex;gap:6px;flex-wrap:wrap;margin-top:5px"><span class="pill ${o.st}">${STN[o.st]}</span>${duePill(o)}${o.told && openOf(o) > 0 ? '<span class="pill">Überweisung gemeldet</span>' : ''}</span></span></button>`;
+function wantHtml() {   // eigene Vormerkungen unter „Bestellt“
+  return S.want.length ? `<h3 style="margin:18px 0 8px">Vorgemerkt</h3><div class="card">${S.want.map(w => { const it = itBy(w.i), v = it && vOf(it, w.v), n = it ? it.name : 'Artikel gerade nicht im Shop';
+    return `<div class="cl">${thumb(w.i, 's')}<div class="cm"><b>${esc(n)}</b><small>${v ? esc(v.n) + ' · ' : ''}Nachricht, sobald wieder da</small></div><button type="button" class="btn dng sm" data-a="wantDel" data-id="${esc(w.i)}" data-k="${esc(w.v)}" aria-label="Vormerkung für ${esc(n)} entfernen">Entfernen</button></div>`; }).join('')}</div>` : '';
+}
+async function wantSet(id, k) {
+  const w = wantOf(id, k), r = i => F.doc(db, 'shopWant', i);
+  if (w) return run(() => F.deleteDoc(r(w.id)), 'Vormerkung entfernt.');
+  return run(() => F.setDoc(r(S.user.uid + '_' + id + '_' + k), { uid: S.user.uid, i: id, v: k, t: Date.now() }), 'Vorgemerkt. Du bekommst eine Nachricht.');
+}
 function viewOrders(err) {
   const L = S.orders, o = L.find(x => x.id === S.ord);
-  if (!L.length && !S.ord) return `<div class="view">${err}<h2>Meine Bestellungen</h2><div class="card empty">Du hast noch nichts bestellt.<div class="btns"><button type="button" class="btn" data-a="nav" data-v="shop">Zum Shop</button></div></div></div>`;
-  return `<div class="view split${S.ord ? ' has' : ''}">${err}<div class="sl"><h2>Meine Bestellungen</h2>${L.map(x => oRow(x, x.id === S.ord, 'ord')).join('')}</div><div class="sd">${S.ord ? (o ? orderView(o) : SK) : ''}</div></div>`;
+  if (!L.length && !S.ord) return `<div class="view">${err}<h2>Meine Bestellungen</h2><div class="card empty">Du hast noch nichts bestellt.<div class="btns"><button type="button" class="btn" data-a="nav" data-v="shop">Zum Shop</button></div></div>${wantHtml()}</div>`;
+  return `<div class="view split${S.ord ? ' has' : ''}">${err}<div class="sl"><h2>Meine Bestellungen</h2>${L.map(x => oRow(x, x.id === S.ord, 'ord')).join('')}${wantHtml()}</div><div class="sd">${S.ord ? (o ? orderView(o) : SK) : ''}</div></div>`;
 }
 const itemsHtml = o => o.items.map(x => `<div class="cl">${thumb(x.id, 's')}<div class="cm"><b>${x.q}× ${esc(x.name)}</b>${x.vn ? `<small>${esc(x.vn)}</small>` : ''}</div><b>${eur(x.p * x.q)}</b></div>`).join('');
 const tlHtml = o => o.st === 'x' ? `<div class="note"><b>Storniert</b> am ${dayT(o.xt || o.t)}${o.xr ? ': ' + esc(o.xr) : ''}</div>` : `<ol class="tl">${FLOW.map((s, i) => `<li class="${i <= FLOW.indexOf(o.st) ? 'on' : ''}">${STN[s]}</li>`).join('')}</ol>`;
@@ -1046,7 +1060,7 @@ function testCard() {
 }
 /* Artikel */
 function aItems(err, top) {
-  return `<div class="view">${err}${top}<div class="btns" style="margin:0 0 12px"><button type="button" class="btn newfab" data-a="new">+ Neuer Artikel</button></div>${S.items.map((it, i) => { const K = vKeys(it), L = K.map(k => stockOf(it.id, k)); return `<div class="card ai" data-item="${esc(it.id)}">${thumb(it.id)}<div class="cm"><b>${esc(it.name)}</b><small>${priceTx(it)}${it.cat ? ' · ' + esc(it.cat) : ''}</small><small>${L.every(n => n == null) ? 'Auf Bestellung' : 'Bestand: ' + K.map((k, j) => (vOf(it, k) ? esc(vOf(it, k).n) + ' ' : '') + (L[j] == null ? '∞' : L[j])).join(', ')}</small><label class="aon"><input type="checkbox" class="wsw" data-on="${esc(it.id)}" aria-label="${esc(it.name)} im Shop zeigen" ${it.on === false ? '' : 'checked'} ${S.busy ? 'disabled' : ''}>${it.on === false ? 'Aus' : 'Im Shop'}</label></div><div class="aib"><button type="button" data-a="up" data-id="${esc(it.id)}" aria-label="${esc(it.name)} nach oben" ${i ? '' : 'disabled'}>↑</button><button type="button" class="btn sec sm" style="width:auto" data-a="edit" data-id="${esc(it.id)}">Ändern</button></div></div>`; }).join('') || '<div class="card empty">Noch keine Artikel. Leg den ersten an.</div>'}${testCard()}</div>`;
+  return `<div class="view">${err}${top}<div class="btns" style="margin:0 0 12px"><button type="button" class="btn newfab" data-a="new">+ Neuer Artikel</button></div>${S.items.map((it, i) => { const K = vKeys(it), L = K.map(k => stockOf(it.id, k)); return `<div class="card ai" data-item="${esc(it.id)}">${thumb(it.id)}<div class="cm"><b>${esc(it.name)}</b><small>${priceTx(it)}${it.cat ? ' · ' + esc(it.cat) : ''}</small><small>${L.every(n => n == null) ? 'Auf Bestellung' : 'Bestand: ' + K.map((k, j) => (vOf(it, k) ? esc(vOf(it, k).n) + ' ' : '') + (L[j] == null ? '∞' : L[j])).join(', ')}</small>${wantN(it.id) ? `<small>🔔 Vorgemerkt: ${K.filter(k => wantN(it.id, k)).map(k => (vOf(it, k) ? esc(vOf(it, k).n) + ' ' : '') + wantN(it.id, k)).join(', ')}</small>` : ''}<label class="aon"><input type="checkbox" class="wsw" data-on="${esc(it.id)}" aria-label="${esc(it.name)} im Shop zeigen" ${it.on === false ? '' : 'checked'} ${S.busy ? 'disabled' : ''}>${it.on === false ? 'Aus' : 'Im Shop'}</label></div><div class="aib"><button type="button" data-a="up" data-id="${esc(it.id)}" aria-label="${esc(it.name)} nach oben" ${i ? '' : 'disabled'}>↑</button><button type="button" class="btn sec sm" style="width:auto" data-a="edit" data-id="${esc(it.id)}">Ändern</button></div></div>`; }).join('') || '<div class="card empty">Noch keine Artikel. Leg den ersten an.</div>'}${testCard()}</div>`;
 }
 async function editOpen(id) {
   const it = id && itBy(id); let l = []; if (it && it.imgs) { try { const s = await F.getDoc(F.doc(db, 'shopImg', id)); l = (s.exists() && s.data().l) || []; } catch (e) { toast('Die Bilder konnten nicht geladen werden. Bitte versuche es noch einmal.', true); return; } }
@@ -1134,6 +1148,8 @@ document.addEventListener('click', async ev => {
     case 'psx': return psClose();
     case 'gal': { const g = $('gal'); g.scrollTo({ left: g.clientWidth * +b.dataset.n, behavior: RM() ? 'auto' : 'smooth' }); return; }
     case 'var': p.v = b.dataset.k; hap(8); return psDraw();
+    case 'want': { await wantSet(id, b.dataset.k); return psDraw(); }
+    case 'wantDel': { const row = b.closest('.cl'); if (row) binFly(row.querySelector('.cm')); return wantSet(id, b.dataset.k); }
     case 'qm': p.q--; return psDraw();
     case 'qp': p.q++; hap(6); return psDraw();
     case 'add': {
