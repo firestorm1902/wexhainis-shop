@@ -9,7 +9,7 @@
 - Beim Speichern eines Artikels nur geänderte Bestände schreiben (`was`), sonst gehen Bestellungen verloren, die gerade dazwischenkamen.
 - **Testartikel:** `shopItems/test-1` … (Liste `TEST` in `index.html`), angelegt per Knopf unter Verwaltung → Artikel, erkannt an `test-`.
 - **Vormerkungen** (`shopWant/{uid}_{Artikel}_{Auswahl}` = `{ uid, i, v, t }`): legt das Mitglied an, nur bei Bestand 0 (Regel). `shWieder()` in `functions/shop.js` benachrichtigt und löscht sie, sobald Bestand, Artikel oder Shop wieder offen sind. In der Verwaltung nur Anzahlen zeigen, keine Namen.
-- **Rechnung:** entsteht beim ersten Bestätigen in derselben Transaktion (`status`), nur wenn Name und Anschrift eingetragen sind (sonst `noinv`, später von Hand über `invoice`). Eine gemeinsame Push für beides. Ansicht `invShow`, PDF `invoicePdf`, der Zahlungsstand kommt für beide aus `invPay`.
+- **Rechnung:** Nummer = Bestellnummer mit `SR` (Storno mit `-S`, nach dem Entfernen `-2`; `invNr`). Entsteht beim ersten Bestätigen in derselben Transaktion (`status`), nur wenn Name und Anschrift eingetragen sind (sonst `noinv`, später von Hand über `invoice`). Eine gemeinsame Push für beides. Ansicht `invShow`, PDF `invoicePdf`, der Zahlungsstand kommt für beide aus `invPay`.
 - Nur Abholung: keine Lieferadressen speichern. Zur Steuer steht auf der Rechnung nur, was der Shop-Admin einträgt; nichts vorgeben.
 - Bilder werden im Browser verkleinert (`shrink`, immer JPEG). GiroCode, IBAN-Prüfung und PDF kommen aus `core/wex-pay.js` (erst bei Bedarf geladen).
 - Push läuft über `pushTo` mit `a: 'sh'` und `go: 'sh:o:<Nr>'` bzw. `sh:adm:<Nr>` (Geräte der Getränke-App oder WexApps, die App selbst meldet kein Gerät an).
