@@ -1,0 +1,29 @@
+/* Übungen für WexShop (Technik: wexhainis-stundentracker/core/demo/). Bei Änderungen an der Oberfläche hier mitziehen. */
+const ME = 'DEMO_ME';
+const pic = (bg, d) => 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="' + bg + '"/>' + d + '</svg>');
+export function seed() {
+  const it = (name, cat, price, sort, o) => Object.assign({ name, desc: '', cat, price, vl: '', vars: [], img: '', imgs: 0, on: true, until: '', sort }, o);
+  return { users: { [ME]: { name: 'Lena Müller', email: 'du@uebung.example', shop: true, mnr: 79 } }, shopOrders: {}, shopPays: {}, shopInv: {}, shopImg: {},
+    shopcfg: { main: { admins: ['u_max'] }, shop: { open: true, info: '', places: [{ id: 'p1', n: 'Vereinsheim', w: 'Freitag, 19 Uhr' }, { id: 'p2', n: 'Nach dem Umzug', w: '' }], cash: true, name: 'Übungsverein', addr: 'Musterweg 1\n12345 Musterstadt', iban: 'DE02120300000000202051', bic: '', bank: 'Übungsbank', days: 14, tax: '', note: '' } },
+    shopItems: { i1: it('Pulli „Wespe“', 'Kleidung', 35, 1, { desc: 'Schwarzer Pulli mit gelber Wespe auf der Brust.', vl: 'Größe', vars: [{ k: 's', n: 'S' }, { k: 'm', n: 'M' }, { k: 'l', n: 'L' }, { k: 'xl', n: 'XL', p: 38 }], img: pic('#f5c000', '<path d="M32 26l-18 12 7 14 9-5v31h40V47l9 5 7-14-18-12c-4 9-32 9-36 0z" fill="#141414"/>') }),
+      i2: it('Pin Narrenmaske', 'Pins', 4, 2, { desc: 'Metall, 3 cm.', img: pic('#141414', '<circle cx="50" cy="50" r="26" fill="#f5c000"/><circle cx="41" cy="45" r="4"/><circle cx="59" cy="45" r="4"/><path d="M38 58q12 12 24 0" stroke="#141414" stroke-width="4" fill="none"/>') }),
+      i3: it('Schlüsselband', 'Merch', 6, 3, { img: pic('#fff2bf', '<path d="M36 14l14 46 14-46" stroke="#141414" stroke-width="7" fill="none"/><rect x="43" y="58" width="14" height="22" rx="4" fill="#f5c000"/>') }) },
+    shopStock: { i1: { s: { s: 0, m: 4, l: 6 } }, i2: { s: { _: 3 } } } };
+}
+export function tracks({ get, vals, put, vis, first, overlay }) {
+  const yes = () => overlay() ? first('#mB .btn:not(.sec)') : null, nav = v => () => first('#nav [data-v=' + v + ']:not(.on)');
+  const my = () => vals('shopOrders').filter(o => o.uid === ME).sort((a, b) => b.seq - a.seq), one = () => my().find(o => o.items.some(i => i.id === 'i1')), two = () => my().find(o => o.items.some(i => i.id === 'i2'));
+  const cart = id => { try { return JSON.parse(localStorage.getItem('wexshop_cart_' + ME) || '{}').l.some(x => x.id === id); } catch (e) { return false; } };
+  const open = id => '[data-a=open][data-id=' + id + ']', X = () => first('#ps .psx');
+  return { member: { steps: [
+    { t: 'Willkommen', say: 'Du bist hier als <b>Lena Müller</b> angemeldet. Alles ist nur Übung: Die Artikel sind erfunden und niemand bekommt eine Bestellung.', ok: () => true },
+    { t: 'Artikel ansehen', say: 'Du möchtest einen Pulli. Tippe auf <b>Pulli „Wespe“</b>.', hl: [open('i1'), nav('shop')], ok: () => vis('#ps [data-a=var]') || cart('i1') },
+    { t: 'Größe wählen', say: 'Wähle Größe <b>M</b> und tippe auf <b>In den Warenkorb</b>. S ist gerade ausverkauft.', hl: [() => first('#ps [data-a=var].on') ? first('#ps [data-a=add]') : null, '#ps [data-k=m]', open('i1'), nav('shop')], ok: () => cart('i1') || !!one() },
+    { t: 'Bestellen', say: 'Öffne den <b>Warenkorb</b>. Wähle, wo du abholst und dass du <b>überweist</b>. Dann tippe auf <b>Zahlungspflichtig bestellen</b>.', hl: [() => first('input[name=place]') && !first('input[name=place]:checked') ? first('.opt:has([name=place])') : null, () => first('input[name=pay]') && !first('input[name=pay][value=bank]:checked') ? first('.opt:has([value=bank])') : null, '[data-a=order]', nav('cart')], ok: () => !!one() },
+    { t: 'Bestellnummer und Überweisung', say: 'Geschafft: Oben steht deine <b>Bestellnummer</b>, darunter Bankdaten und QR-Code. Hast du überwiesen, tippe auf <b>Ich habe überwiesen</b>.', hl: ['[data-a=told][data-on="1"]', () => one() ? first('[data-a=ord][data-id="' + one().nr + '"]') : null, nav('orders')], ok: () => !!(one() && (one().told || one().paid)) },
+    { t: 'Abholbereit', say: 'Der Shop-Admin bucht deine Zahlung und legt den Pulli bereit. In echt bekommst du dazu eine Nachricht. Tippe hier in der Karte auf den Knopf und schau auf den Stand der Bestellung.', act: () => ({ label: '📦 Shop-Admin meldet: abholbereit (Simulation)', fn: () => { const o = one(), t = Date.now(); put('shopPays', 'uebung-zahlung', { nr: o.nr, uid: ME, name: o.name, year: o.year, amt: o.sum, how: 'bank', t, c: '', by: 'u_max', byName: 'Max Beispiel', at: t }); put('shopOrders', o.nr, { st: 'ready', paid: o.sum, due: false, told: null, h: [...o.h, { s: 'ok', t, n: 'Max Beispiel' }, { s: 'ready', t, n: 'Max Beispiel' }] }, true); } }), ok: () => !!one() && one().st === 'ready' },
+    { t: 'Noch etwas bestellen', say: 'Bestelle noch einen <b>Pin Narrenmaske</b>, diesmal <b>bar bei Abholung</b>.', hl: [() => first('#ps [data-a=add]'), () => cart('i2') && first('input[name=pay]') && !first('input[name=pay][value=bar]:checked') ? first('.opt:has([value=bar])') : null, () => cart('i2') ? first('[data-a=order]') : null, () => cart('i2') ? nav('cart')() : null, () => cart('i2') ? null : first(open('i2')), nav('shop')], ok: () => !!two() },
+    { t: 'Doch nicht: stornieren', say: 'Solange die Bestellung nicht bestätigt ist, kannst du sie selbst zurücknehmen. Tippe auf <b>Bestellung stornieren</b> und halte zum Bestätigen gedrückt.', low: 'Halte „Stornieren“ gedrückt.', hl: [yes, '[data-a=cancel]', () => two() ? first('[data-a=ord][data-id="' + two().nr + '"]') : null, nav('orders')], ok: () => !!two() && two().st === 'x' },
+    { t: 'Geschafft! 🎉', say: 'Das war alles Wichtige. Fragen und Fehler schickst du über <b>Kontakt & Feedback</b>. Tippe auf <b>Übung beenden</b>, dann bist du wieder in der echten App.', ok: () => true }
+  ] } };
+}

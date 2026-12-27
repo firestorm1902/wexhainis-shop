@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<script>/* Übungsmodus (core/demo/ im Stundentracker-Repo): nur aktiv, wenn in diesem Tab eine Übung läuft; muss vor allem anderen stehen */(function(){try{var t=sessionStorage.getItem('wexdemo_sh');if(!t)return;window.__DEMO=t;window.__DEMOK='sh';document.write('<script src="/wexhainis-stundentracker/core/demo/sandbox.js"><\/script>')}catch(e){}})()</script>
+<script>/* Hell/Dunkel gemeinsam für alle Wex-Apps: alte App-Einstellung einmalig in wex_theme übernehmen (die zuerst geöffnete App gibt sie vor) */try{if(!localStorage.getItem('wex_theme')){var __o=null;localStorage.setItem('wex_theme',__o==='dark'||__o==='light'?__o:'auto')}}catch(e){}</script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="WexShop" />
+<meta name="application-name" content="WexShop" />
+<meta name="theme-color" content="#141414" />
+<script>
+/* Hell/Dunkel: Auto (folgt dem Handy), Hell oder Dunkel – gemerkt auf diesem Gerät */
+(function () {
+  var m = 'auto'; try { m = (localStorage.getItem('wex_theme') || null) || 'auto'; } catch (e) {}
+  var dark = m === 'dark' || (m === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  var r = document.documentElement; r.dataset.theme = dark ? 'dark' : 'light'; r.dataset.mode = m;
+  /* Ansicht und Einhandmodus: gleiche Schlüssel wie Strichliste und Stundentracker (gilt für alle Wex-Apps auf diesem Handy) */
+  try { if (localStorage.getItem('strichliste_a11y') === '1') r.classList.add('a11y'); if (localStorage.getItem('strichliste_simple') === '1') r.classList.add('simple'); var h = localStorage.getItem('wex_hand'); if (h) { r.classList.add('oh'); if (h === 'left') r.classList.add('ohl'); } } catch (e) {}
+})();
+</script>
+<meta name="format-detection" content="telephone=no" />
+<link rel="manifest" href="./manifest.webmanifest?v=1" />
+<link rel="icon" href="./favicon-32.png?v=1" sizes="32x32" type="image/png" />
+<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="description" content="Der Shop der Wexhainer Narrenzunft für Mitglieder." />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="de_DE" />
+<meta property="og:title" content="WexShop" />
+<meta property="og:description" content="Der Shop der Wexhainer Narrenzunft für Mitglieder." />
+<meta property="og:url" content="https://firestorm1902.github.io/wexhainis-shop/" />
+<meta property="og:image" content="https://firestorm1902.github.io/wexhainis-shop/share.jpg?v=1" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<title>Wexhainer Shop</title>
+<link rel="stylesheet" href="/wexhainis-stundentracker/core/wex-core.css">
+<style>
+:root{--bg:oklch(.965 .008 90);--ink:#141414;--mu:#5c574b;--line:rgb(0 0 0 / .1);--wy:#f5c000;--wy2:#fff2bf;--card:#fff;--dlg:#fff;--edge:0 0 0 0 transparent;--pen:oklch(.5 .17 27);--pet:oklch(.5 .12 150);--pet2:oklch(.94 .05 150);color-scheme:light}
+:root[data-theme=dark]{--bg:oklch(.16 .004 90);--ink:#f1ede2;--mu:#aaa392;--line:rgb(255 255 255 / .1);--card:oklch(.2 .004 90);--dlg:oklch(.25 .005 90);--edge:inset 0 1px 0 rgb(255 255 255 / .06);--wy2:#3a3215;--pen:oklch(.78 .13 27);--pet:oklch(.78 .12 150);--pet2:oklch(.28 .05 150);color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}html,body{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;padding:0 14px calc(96px + env(safe-area-inset-bottom,0px))}
+button{font:inherit;color:inherit;cursor:pointer}
+[hidden]{display:none!important}
+.top{position:sticky;top:0;z-index:20;background:#141414;color:#fff;margin:0 -14px 14px;padding-top:env(safe-area-inset-top,0px)}
+.top-in{max-width:640px;margin:0 auto;padding:14px 16px 10px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand svg{flex:none;width:clamp(36px,10vw,44px);height:auto}
+#title{display:flex;flex-direction:column;line-height:1;margin:0;font-family:Oswald,"Arial Narrow",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+#title .t1{font-size:clamp(1.5rem,7.4vw,2rem);font-weight:700;color:#f5c000;text-transform:uppercase;letter-spacing:.01em}
+#title .t2{font-size:1.02rem;font-weight:500;color:#fff;margin-top:4px}
+.top-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.top-btns{display:flex;gap:6px}
+.hb svg{display:block;margin:auto}
+.top-side{display:flex;flex-direction:row;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+#helpBtn{min-width:34px;font-weight:800}
+.acct-row{max-width:640px;margin:0 auto;padding:0 16px 10px;display:flex;justify-content:flex-end;gap:8px}
+.acct-row:not(:has(button:not([hidden]))){display:none}
+.hb.whoami{display:inline-flex;align-items:center;gap:7px;max-width:min(100%,360px);padding:4px 10px;font-size:.84rem}
+.av{--s:22px;width:var(--s);height:var(--s);flex:none;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;background:var(--wy2);border:1px solid var(--wy);color:var(--ink);font-weight:700;font-size:calc(var(--s) * .42)}
+.av img{width:100%;height:100%;object-fit:cover}
+.help h4{font:700 1rem Oswald,system-ui,sans-serif;margin:14px 0 4px}.help p,.help li{font-size:.92rem;margin:4px 0}.help ul{padding-left:20px;margin:4px 0}
+
+#themeBtn{display:inline-flex;align-items:center;gap:5px}#themeBtn svg{margin:0;flex:none}
+.hb{font-weight:600;font-size:.84rem;line-height:1.2;border:1.5px solid #f1ede2;background:#141414;color:#fff;border-radius:10px;padding:6px 10px;min-height:34px;min-width:36px;max-width:118px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.net{font-size:.78rem;font-weight:700;border:1.5px solid #f5c000;color:#f5c000;border-radius:999px;padding:4px 10px}
+.net::before{content:'';display:inline-block;width:.55em;height:.55em;border-radius:50%;background:#2bd45a;margin-right:.45em;vertical-align:.05em;box-shadow:0 0 0 3px rgba(43,212,90,.25)}
+.net.off{border-color:#ff7366;color:#ff7366}.net.off::before{background:#ff7366;box-shadow:none}
+.stripes{height:9px;background:repeating-linear-gradient(-45deg,#141414 0 9px,#f5c000 9px 18px)}
+main{max-width:640px;margin:0 auto}
+h2{font:700 1.6rem/1.15 Oswald,"Arial Narrow",system-ui,sans-serif;margin:4px 0 2px}
+h3{font:700 1.12rem/1.25 Oswald,"Arial Narrow",system-ui,sans-serif;margin:0}
+.lead{color:var(--mu);margin:0 0 12px;font-size:.95rem}
+.mut{color:var(--mu)}
+small{font-size:.82rem}
+.card{background:var(--card);border:2px solid var(--line);box-shadow:var(--edge);border-radius:14px;padding:14px;margin:0 0 12px}
+.card.me{border-color:var(--pet)}
+.card.offer{border-color:var(--wy)}
+.card.past{opacity:.72}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.date{font-size:.86rem;color:var(--mu)}
+.meta{font-size:.88rem;color:var(--mu);margin:4px 0 0;display:flex;flex-wrap:wrap;gap:2px 12px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{font:700 1rem Oswald,system-ui,sans-serif;letter-spacing:.02em;border:2px solid transparent;border-radius:12px;padding:10px 14px;min-height:48px;background:var(--wy);color:#141414;flex:1 1 auto;text-align:center;text-decoration:none;transition:transform .12s ease,opacity .15s}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn.sec{background:transparent;color:var(--ink);border-color:var(--line);font-weight:500}
+.btn.ghost{background:transparent;color:var(--ink);border:2px dashed var(--wy);font-weight:500}
+.btn.dng{background:transparent;color:var(--pen);border-color:var(--line);font-weight:500}
+.btn.sm{min-height:40px;font-size:.88rem;padding:6px 10px;flex:0 1 auto}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,.hb:focus-visible,nav button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--wy);outline-offset:2px}
+.note{background:var(--wy2);border-radius:12px;padding:10px 12px;font-size:.9rem;margin-top:10px}
+.note.ok{background:var(--pet2)}
+details{margin-top:10px}
+summary{cursor:pointer;color:var(--mu);font-size:.88rem;min-height:32px;display:flex;align-items:center}
+.ppl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:.84rem;background:var(--bg)}
+.chip.of{border-color:var(--wy)}
+.chip button{border:0;background:transparent;color:var(--pen);font-size:.95rem;min-width:28px;min-height:28px;padding:0}
+label{display:block;font-size:.82rem;color:var(--mu);margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px}
+textarea{min-height:70px;resize:vertical}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;margin:0;accent-color:var(--wy);flex:none}
+.chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:.95rem;margin:12px 0 0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+.seg{display:flex;gap:6px;margin:0 0 12px}
+.seg button{flex:1;border:1px solid var(--line);background:transparent;border-radius:10px;padding:8px 4px;min-height:40px;color:var(--mu);font-size:.88rem}
+.seg button.on{background:var(--wy2);color:var(--ink);border-color:var(--wy);font-weight:700}
+.empty{text-align:center;color:var(--mu);padding:22px 14px}
+.empty svg{display:block;margin:0 auto 8px}
+.err{background:var(--pen);color:#fff;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:.9rem}
+nav#nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:var(--card);border-top:1px solid var(--line);padding:0 max(0px,calc((100% - 640px)/2)) env(safe-area-inset-bottom,0px)}
+nav#nav button{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:transparent;color:var(--mu);font-weight:600;font-size:.72rem;padding:8px 2px 8px;min-height:60px}
+nav#nav button .ic{display:flex;align-items:center;justify-content:center;width:58px;height:30px;border-radius:15px;transition:background .2s}
+nav#nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav#nav button.on{color:var(--ink)}
+nav#nav button .ic{position:relative;z-index:1}
+nav#nav button.on .ic{color:#141414}
+#navpill{position:absolute;top:8px;left:0;width:58px;height:30px;border-radius:15px;background:var(--wy);z-index:0;pointer-events:none;transition:transform .32s cubic-bezier(.3,1.2,.5,1),width .16s ease-out}
+nav#nav{isolation:isolate}
+.badge{position:absolute;top:4px;left:calc(50% + 8px);min-width:18px;height:18px;line-height:18px;padding:0 4px;border-radius:9px;background:var(--pen);color:#fff;font-size:.66rem;font-weight:700;text-align:center;border:2px solid var(--card);box-sizing:content-box}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;max-width:92vw;width:max-content}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal .card{max-width:440px;width:100%;margin:0;background:var(--dlg);border:2px solid var(--ink);border-top:6px solid var(--wy);border-radius:18px;padding:20px 18px 16px;box-shadow:var(--edge),0 18px 50px rgba(0,0,0,.5)}
+.modal h3{font-size:1.3rem;margin:0 0 6px}
+.modal .card{position:relative}
+.modal .card{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain}
+html.oh .modal .card{max-height:calc(100dvh - 110px)}
+.modal .btns .btn{flex:1 1 0;min-width:0}
+.modal p{margin:6px 0 0}
+.skel i{display:block;height:92px;border-radius:14px;background:linear-gradient(100deg,var(--line) 30%,rgb(128 128 128 / .18) 50%,var(--line) 70%) 0 0/200% 100%;animation:shim 1.3s linear infinite;margin-bottom:12px}
+/* ---------- Bewegung (wie Stundentracker/Strichliste): Meldungs-Stapel, Häkchen, Odometer, Halten zum Bestätigen, Zusammenklappen ---------- */
+#toast .ti{pointer-events:auto;display:flex;align-items:center;gap:8px;background:var(--dlg);color:var(--ink);border:1px solid var(--line);box-shadow:var(--edge),0 6px 20px rgb(0 0 0 / .25);padding:10px 16px;border-radius:20px;font-size:.9rem;text-align:left;max-width:min(92vw,460px);animation:tin .28s cubic-bezier(.2,.9,.3,1.2);transition:opacity .25s,transform .25s}
+#toast .ti.out{opacity:0;transform:translateY(8px) scale(.96)}
+#toast .ti:not(:last-child){opacity:.82;transform:scale(.97)}
+.ck{width:20px;height:20px;flex:none;fill:none;stroke:#2bb24c;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+u.od{display:inline-block;height:1.15em;overflow:hidden;vertical-align:top;text-decoration:none}
+u.odc{display:flex;flex-direction:column;align-items:flex-start;text-decoration:none;transition:transform .9s cubic-bezier(.2,.8,.2,1);will-change:transform}
+u.odc>i{display:block;height:1.15em;line-height:1.15;font-style:normal}
+u.odx{text-decoration:none}
+.btn.hold{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:var(--pen);color:#fff;border-color:transparent}
+:root[data-theme=dark] .btn.hold{color:#141414}
+.btn.hold::after{content:'';position:absolute;inset:0;background:currentColor;opacity:.25;transform:scaleX(var(--hp,0));transform-origin:left;pointer-events:none}
+.btn.hold.rel::after{transition:transform .25s ease-out}
+.rm{overflow:hidden;opacity:0;max-height:0!important;margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important;border-width:0;transition:all .3s ease}
+@media (prefers-reduced-motion:reduce){u.odc,#navpill,#toast .ti,.ck circle,.ck path,.skel i,.btn.hold.rel::after,.rm,.spin::before{animation:none!important;transition:none!important}.ck circle,.ck path{stroke-dashoffset:0}.btn,.bar i{transition:none}}
+/* Schlafende Wespe bei leeren Listen */
+/* ---------- Bewegung 2: Hover/Druck, Scroll Reveal, Glas-Kopfleiste, Nach oben ---------- */
+html.wfx-h .btn:not(.hold){transition:transform var(--dur-fast) var(--ease-out),box-shadow var(--dur-fast) var(--ease-out),background-color var(--dur-fast),border-color var(--dur-fast),color var(--dur-fast),opacity var(--dur-fast)}
+@media (hover:hover){html.wfx-h .btn:not(.hold):hover:not(:disabled){transform:translateY(-2px);box-shadow:0 4px 12px rgb(0 0 0 / .14)}}
+html.wfx-h .btn:not(.hold):active:not(:disabled){transform:scale(.97);transition-duration:100ms}
+html.wfx-g header.top::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:rgb(20 20 20 / .84);-webkit-backdrop-filter:blur(12px) saturate(160%);backdrop-filter:blur(12px) saturate(160%);box-shadow:0 1px 0 rgb(255 255 255 / .08),0 6px 18px rgb(0 0 0 / .18);opacity:0}
+html.wfx-g.wfx-sc header.top{background-color:transparent!important}
+html.wfx-g.wfx-sc header.top::before{opacity:1}
+header.top{isolation:isolate}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html.wfx-g header.top::before{background:rgb(20 20 20 / .96)}}
+.wfx-top{position:fixed;right:16px;bottom:24px;z-index:25;width:46px;height:46px;border-radius:50%;border:2px solid #141414;background:var(--wy);color:#141414;box-shadow:0 4px 14px rgb(0 0 0 / .3);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity 200ms var(--ease-out),transform 200ms var(--ease-out)}
+.wfx-top.left{right:auto;left:16px}
+.wfx-top.show{opacity:1;transform:none;pointer-events:auto}
+.wfx-top svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+html.fx-off .wfx-top{transition:none}
+@media (prefers-reduced-motion:reduce){.wfx-top{transform:none;transition:opacity 200ms}}
+.wfx-ft:focus{outline:none}
+/* ---------- App-Gefühl: Federn, Dialoge rein/raus, Inhalt tritt zurück, Druck-Feedback, Glas-Leiste unten ---------- */
+@media (prefers-reduced-motion:no-preference){html:not(.fx-off) :is(.btn:not(.hold),nav#nav button):active:not(:disabled){transform:scale(.97);transition:transform 80ms cubic-bezier(.22,1,.36,1)}}
+html.fx-off :is(.btn:not(.hold),nav#nav button):active:not(:disabled){filter:brightness(.9)}
+@media (prefers-reduced-motion:reduce){:is(.btn:not(.hold),nav#nav button):active:not(:disabled){filter:brightness(.9)}}
+html.wfx-g nav#nav{background:transparent}
+html.wfx-g nav#nav::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:color-mix(in srgb,var(--card) 78%,transparent);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html.wfx-g nav#nav::before{background:var(--card)}}
+/* ---------- Strich-Icons statt Emojis ---------- */
+/* ---------- Weicher Menüwechsel ---------- */
+html.vt-out main{opacity:0;transition:opacity 110ms ease-in}
+/* ---------- Barrierefreie Ansicht (wie Strichliste/Stundentracker) ---------- */
+html.a11y{font-size:118%;--mu:#3a372f;--line:#7f7966}html.a11y[data-theme=dark]{--mu:#dcd7c9;--line:#8a846f}
+html.a11y body{line-height:1.5;letter-spacing:.01em}html.a11y .btn{min-height:52px;border-width:2px}html.a11y .btn.sm{min-height:48px}
+html.a11y .card{border-width:2px}html.a11y input,html.a11y select,html.a11y textarea{border-width:2px}
+html.a11y button:focus-visible,html.a11y input:focus-visible,html.a11y select:focus-visible,html.a11y summary:focus-visible{outline:3px solid var(--wy);outline-offset:2px}
+html.a11y nav#nav button{font-size:.8rem}html.a11y .seg button.on,html.a11y .seg2 button.on{outline:2px solid var(--wy);outline-offset:1px}
+html.a11y *,html.a11y *::before,html.a11y *::after{animation:none!important;transition:none!important}
+html.a11y .ck circle,html.a11y .ck path{stroke-dashoffset:0!important}
+/* ---------- Einfache Ansicht: nur das Wichtigste ---------- */
+html.simple .lead,html.simple .help,html.simple details.who,html.simple .seg.per,html.simple .tseg [data-p="1"]{display:none!important}
+html.simple .card .meta{font-size:.95rem}
+/* ---------- Einhandmodus: Bildschirm-Inhalt in Daumenreichweite ---------- */
+html.oh body{padding-top:32vh}
+html.oh .modal{align-items:flex-end;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+html.oh .newfab{position:fixed;right:14px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:35;width:auto;flex:none;border-radius:27px;padding:14px 24px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+html.ohl .newfab{right:auto;left:14px}
+html.oh .admv{padding-bottom:70px}
+#ohFab[hidden]{display:none}
+#ohTrash[hidden]{display:none}
+.vrow{display:flex;gap:10px;align-items:flex-start;margin-top:12px;color:var(--ink);font-size:.95rem}
+.vrow input{margin-top:2px}.vrow b{display:block}
+/* Konto-Fenster */
+.seg2{display:flex;gap:6px;margin-top:6px}
+.seg2 button{flex:1;border:1px solid var(--line);background:transparent;border-radius:10px;padding:8px 4px;min-height:44px;color:var(--mu);font-size:.88rem}
+.seg2 button.on{background:var(--wy2);color:var(--ink);border-color:var(--wy);font-weight:700}
+.acct small{display:block;color:var(--mu);margin-top:2px}
+.acct b.lbl{display:block;margin-top:14px;font-size:.9rem}
+.foot{text-align:center;font-size:.76rem;color:var(--mu);margin-top:18px}
+.foot a{color:inherit}
+.fv{border:0;background:none;color:inherit;font:inherit;text-decoration:underline dotted;cursor:pointer;padding:6px 10px}
+.chg{border-top:1px solid var(--line);padding:6px 0}.chg summary{cursor:pointer;padding:4px 0}.chg ul{margin:4px 0 6px;padding-left:20px;font-size:.9rem}
+.pw{position:relative}
+.pw input{padding-right:52px}
+.pw button{position:absolute;right:4px;top:4px;bottom:4px;width:44px;border:0;background:transparent;color:var(--mu)}
+.acard{display:flex;gap:14px;align-items:center;margin:0 0 14px}.acard>span:last-child{display:flex;flex-direction:column;gap:3px;min-width:0}.acard b{font-size:1.1rem}
+/* In WexApps eingebettet: kein Abstand für die Statusleiste (die Leiste von WexApps liegt schon darüber; Android meldet ihn dem Rahmen teils trotzdem → leerer Streifen über der Kopfzeile) */
+html.wex-emb .top{padding-top:0}
+/* ---------- Shop ---------- */
+.sbar{display:flex;gap:8px;margin:0 0 10px}.sbar input{flex:1;min-width:0}
+.cats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -14px 12px;padding:2px 14px}.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 14px;min-height:40px;font-size:.9rem;white-space:nowrap}
+.cats button.on{background:var(--wy);color:#141414;border-color:var(--wy);font-weight:700}
+.pg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 14px}
+.pc{display:flex;flex-direction:column;text-align:left;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);overflow:hidden;box-shadow:var(--edge);transition:transform .15s ease,box-shadow .15s ease}
+.pc:active{transform:scale(.98)}@media(hover:hover){.pc:hover{box-shadow:0 8px 22px rgb(0 0 0 / .16);transform:translateY(-2px)}}
+.pc:focus-visible,.cats button:focus-visible,.vb:focus-visible,.stp button:focus-visible,.psx:focus-visible,.gth button:focus-visible{outline:3px solid var(--wy);outline-offset:2px}
+.pi{position:relative;aspect-ratio:1;background:var(--imb);display:flex;align-items:center;justify-content:center;color:var(--mu)}
+.pi img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pc.off .pi img{filter:grayscale(1);opacity:.55}
+.tag{position:absolute;left:8px;top:8px;z-index:1;background:#141414;color:#fff;border-radius:99px;font-size:.72rem;font-weight:700;padding:3px 9px}.tag.w{background:var(--wy);color:#141414}
+.pt{padding:10px 12px 12px;display:flex;flex-direction:column;gap:3px;flex:1}.pt b{line-height:1.25;overflow-wrap:anywhere}.pt small{color:var(--mu)}
+.pt .pr{margin-top:auto;padding-top:4px;font:700 1.12rem Oswald,system-ui,sans-serif}
+.incart{position:absolute;right:8px;bottom:8px;z-index:1;min-width:26px;height:26px;border-radius:13px;padding:0 7px;background:var(--pet);color:#fff;font-weight:700;font-size:.82rem;line-height:26px;text-align:center}:root[data-theme=dark] .incart{color:#141414}
+:root{--imb:#ebe7db}:root[data-theme=dark]{--imb:oklch(.26 .005 90)}
+.info{background:var(--wy2);border-radius:14px;padding:12px 14px;margin:0 0 12px;white-space:pre-line}.info.zu{background:#141414;color:#fff}
+/* Artikel-Fenster: Handy = von unten, PC = zweispaltig */
+.ps{position:fixed;inset:0;z-index:45;background:rgb(0 0 0 / .5);display:flex;align-items:flex-end;justify-content:center}
+.psc{position:relative;width:100%;max-width:640px;max-height:94dvh;background:var(--dlg);border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -10px 40px rgb(0 0 0 / .35)}
+.pss{overflow-y:auto;overscroll-behavior:contain;flex:1;min-height:0}
+.gal{position:relative;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;background:var(--imb);height:min(40dvh,440px)}.gal::-webkit-scrollbar{display:none}
+.gal>span{flex:0 0 100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;color:var(--mu)}.gal img{width:100%;height:100%;object-fit:contain}
+.gth{display:flex;gap:6px;padding:8px 16px 0;overflow-x:auto}.gth button{flex:none;width:52px;height:52px;padding:0;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:var(--imb)}.gth button.on{border-color:var(--wy)}.gth img{width:100%;height:100%;object-fit:cover;display:block}
+.psx{position:absolute;right:12px;top:12px;z-index:3;width:44px;height:44px;border-radius:50%;border:0;background:rgb(20 20 20 / .78);color:#fff;font-size:1.4rem;line-height:1}
+.psb{padding:14px 16px}.psb h2{margin:0}.psb .big{font:700 1.5rem Oswald,system-ui,sans-serif;margin:2px 0 8px}.psb p{margin:0 0 10px;white-space:pre-line;overflow-wrap:anywhere}
+.lbl2{font-weight:700;font-size:.92rem;margin:12px 0 6px;color:var(--ink)}
+.vs{display:flex;flex-wrap:wrap;gap:8px}.vb{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:12px;min-width:52px;min-height:46px;padding:6px 14px;font-weight:600}.vb small{display:block;font-weight:400;color:var(--mu);font-size:.74rem}.vb.on{border-color:var(--wy);background:var(--wy2)}.vb.no{color:var(--mu);border-style:dashed}.vb.no>span{text-decoration:line-through}
+.psf{display:flex;gap:10px;align-items:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}.psf .btn{flex:1}
+.stp{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:12px;overflow:hidden;flex:none}.stp button{width:44px;height:46px;border:0;background:transparent;color:var(--ink);font-size:1.3rem;line-height:1}.stp button:disabled{opacity:.35}.stp b{min-width:26px;text-align:center;font-variant-numeric:tabular-nums}
+/* Warenkorb, Kasse, Bestellung */
+.cl{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line);align-items:flex-start;background:var(--card)}.cl:first-child{border-top:0;padding-top:0}.cl:last-child{padding-bottom:0}
+.th{flex:none;width:64px;height:64px;border-radius:12px;overflow:hidden;background:var(--imb);display:flex;align-items:center;justify-content:center;color:var(--mu)}.th img{width:100%;height:100%;object-fit:cover}.th.s{width:44px;height:44px;border-radius:9px}
+.cm{flex:1;min-width:0}.cm b{display:block;line-height:1.25;overflow-wrap:anywhere}.cm small{color:var(--mu);display:block}.cm .warn{color:var(--pen);font-weight:700}
+.cr{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}.cr .stp button{height:40px;width:42px}
+.lnk{border:0;background:transparent;color:var(--pen);padding:8px 4px;min-height:40px;font-size:.88rem}
+.opt{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--line);border-radius:12px;padding:12px;margin:8px 0 0;color:var(--ink);font-size:1rem;cursor:pointer}.opt:has(:checked){border-color:var(--wy);background:var(--wy2)}.opt input{width:22px;height:22px;min-height:22px;margin:1px 0 0;accent-color:#a57f00;flex:none}.opt small{display:block;color:var(--mu)}
+.sum{display:flex;justify-content:space-between;gap:10px;padding:4px 0}.sum.t{font:700 1.3rem Oswald,system-ui,sans-serif;border-top:2px solid var(--ink);margin-top:6px;padding-top:10px}
+.nr{font:700 2rem/1.1 Oswald,system-ui,sans-serif;letter-spacing:.02em;margin:2px 0;user-select:all;-webkit-user-select:all}
+.done{text-align:center;border-color:var(--pet)}.done .ck{width:56px;height:56px}
+.ob{display:flex;gap:12px;align-items:center;width:100%;text-align:left;color:var(--ink);font:inherit;cursor:pointer}.ob .cm b{font-size:1.02rem}.ob.on{border-color:var(--wy)}
+.pill{display:inline-block;border-radius:99px;padding:3px 10px;font-size:.78rem;font-weight:700;background:var(--wy2);white-space:nowrap}.pill.ready,.pill.paid{background:var(--pet2);color:var(--pet)}.pill.done{background:transparent;border:1px solid var(--line);color:var(--mu)}.pill.x,.pill.due{background:transparent;border:1px solid var(--pen);color:var(--pen)}
+.tl{list-style:none;margin:12px 0 0;padding:0;display:flex}.tl li{flex:1;text-align:center;font-size:.76rem;color:var(--mu);position:relative;padding-top:26px}.tl li::before{content:'';position:absolute;top:0;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;border:2px solid var(--line);background:var(--card);z-index:1}.tl li::after{content:'';position:absolute;top:8px;left:-50%;width:100%;height:3px;background:var(--line)}.tl li:first-child::after{display:none}.tl li.on{color:var(--ink);font-weight:700}.tl li.on::before{background:var(--pet);border-color:var(--pet)}.tl li.on::after{background:var(--pet)}
+.pbx{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px 12px;margin-top:10px}.pbx-r{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.pbx-r:first-child{border-top:0}.pbx-r small{display:block;color:var(--mu)}.pbx-r b{overflow-wrap:anywhere}.pbx-r button{flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center}
+.qrb{padding:4px 0 12px;text-align:center}.qrb img{width:min(260px,100%);border-radius:10px;background:#fff}.qrb p{font-size:.86rem;margin:8px 0;text-align:left}
+.bk{border:0;background:transparent;color:var(--ink);font-weight:700;padding:8px 0;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.hist{margin:0;padding:0;list-style:none;font-size:.88rem}.hist li{padding:7px 0;border-top:1px solid var(--line)}.hist li:first-child{border-top:0}.hist small{display:block;color:var(--mu)}
+.ks{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0 0 12px}.kk{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}.kk b{display:block;font:700 1.4rem/1.15 Oswald,system-ui,sans-serif}.kk small{color:var(--mu)}
+.vr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) 44px;gap:6px;margin-top:6px;align-items:center}.vr.p2{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.vr.hd{font-size:.78rem;color:var(--mu)}.vr input{padding:8px;min-width:0}.vr button{height:44px;border:0;background:transparent;color:var(--pen);font-size:1.1rem}
+.ims{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.im{position:relative;width:88px;height:88px;border-radius:12px;overflow:hidden;background:var(--imb);border:1px solid var(--line)}.im img{width:100%;height:100%;object-fit:cover}.im button{position:absolute;right:0;top:0;width:36px;height:36px;border:0;border-radius:0 0 0 12px;background:rgb(20 20 20 / .78);color:#fff}.im i{position:absolute;left:0;right:0;bottom:0;background:rgb(20 20 20 / .7);color:#fff;font-size:.68rem;font-style:normal;text-align:center}.im.add{display:flex;align-items:center;justify-content:center;border:2px dashed var(--line);background:transparent;color:var(--mu);font-size:1.8rem}
+.ai{display:flex;gap:10px;align-items:center}.ai .cm b{font-size:1rem}.aib{display:flex;gap:4px;flex:none}.aib button{width:40px;height:44px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink)}
+.split.has .sl{display:none}
+.aside{display:none}
+.dl{flex:1 1 100%}
+.shp{color:var(--mu)}
+/* PC */
+html.wexpc{--wexW:1240px}html.wexpc body{padding-bottom:24px}html.wexpc:has(#login){--wexW:520px}
+html.wexpc #toast{bottom:24px}
+html.wexpc .shopv{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:0 24px;align-items:start}html.wexpc .shopv>.err{grid-column:1/-1}
+html.wexpc .aside{display:block;position:sticky;top:calc(var(--wexTop,70px) + 16px)}
+html.wexpc .pg{grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:18px}html.wexpc .cats{flex-wrap:wrap;margin:0 0 14px;padding:2px 0}
+html.wexpc .ps{align-items:center;padding:24px}html.wexpc .psc{max-width:960px;max-height:min(88dvh,720px);border-radius:20px}
+html.wexpc .pss{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto 1fr;overflow:hidden}html.wexpc .gal{height:min(70dvh,560px);grid-row:1}html.wexpc .gth{grid-column:1;padding:10px 16px}html.wexpc .psb{grid-column:2;grid-row:1/3;overflow-y:auto;padding:24px 64px 16px 24px}
+html.wexpc .cartv{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:0 24px;align-items:start}html.wexpc .cartv>h2,html.wexpc .cartv>.err,html.wexpc .cartv>.empty,html.wexpc .cartv>.info{grid-column:1/-1}
+html.wexpc .split{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:0 24px;align-items:start}html.wexpc .split .sl{display:block!important}html.wexpc .split .bk{display:none}html.wexpc .split:not(.has) .sd::before{content:'Wähle links eine Bestellung aus.';display:block;color:var(--mu);text-align:center;padding:60px 20px;border:2px dashed var(--line);border-radius:14px}
+html.wexpc .ks{grid-template-columns:repeat(4,1fr)}html.wexpc .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-items:start}
+html.a11y .pc,html.a11y .opt,html.a11y .vb{border-width:2px}html.simple .gth{display:none}
+@media (prefers-reduced-motion:reduce){.pc{transition:none}}
+.ch1{display:flex;justify-content:space-between;gap:10px}.ch1 b+b{flex:none;white-space:nowrap}.cl>b,.sum>:last-child,.hist .row>b{white-space:nowrap;flex:none}.card>details:first-child{margin-top:0}
+html.wexpc body #coach{left:16px!important;right:auto!important}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <h1 id="title"><span class="t1">Wexhainer</span><span class="t2">Vereinsshop</span></h1>
+    </div>
+    <div class="top-side"><button type="button" class="hb" id="helpBtn" aria-label="Hilfe und Infos">?</button><button type="button" class="hb" id="themeBtn" aria-label="Hell- oder Dunkelmodus"></button><span class="net" id="net">online</span></div>
+  </div>
+  <div class="acct-row"><button type="button" class="hb whoami" id="who" hidden aria-label="Mein Konto"></button></div>
+  <div class="stripes" aria-hidden="true"></div>
+</header>
+
+<main id="app" data-wexmain><div class="skel" role="status" aria-label="Lädt …"><i></i><i></i><i></i></div></main>
+<p class="foot" id="foot"></p>
+
+<nav id="nav" data-wexnav aria-label="Hauptmenü" hidden></nav>
+<input type="file" id="imgIn" accept="image/*" multiple hidden aria-hidden="true">
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<div class="ps" id="ps" hidden><div class="psc" id="psc" role="dialog" aria-modal="true" aria-labelledby="psT"></div></div>
+<div class="modal" id="modal" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="mT"><h3 id="mT"></h3><p id="mX" class="mut"></p><div class="btns" id="mB"></div></div></div>
+
+<script src="/wexhainis-stundentracker/core/wex-base.js"></script>
+<script>
+document.documentElement.classList.add('nm');
+addEventListener('storage', e => { if (e.key === 'wex_fx') fxApply(); });
+
+/* Hell/Dunkel-Wechsel: neuer Modus breitet sich kreisförmig von der Fingerstelle aus (View Transitions, sonst Überblenden) */
+var thX = null, thY = null;
+addEventListener('pointerdown', function (e) { thX = e.clientX; thY = e.clientY; }, true);
+function themeSwap(cur, next, set) {
+  var R = document.documentElement, red = false;
+  try { red = matchMedia('(prefers-reduced-motion: reduce)').matches || fxMode() === 'aus'; } catch (e) {}
+  if (!cur || cur === next || red || !document.body) { set(); return; }
+  var x = thX == null ? innerWidth - 40 : thX, y = thY == null ? 40 : thY;
+  if (window.__thQuiet || document.hidden) { set(); return; }   // Wechsel aus einer anderen App bzw. Rahmen im Hintergrund: ohne Animation (mehrere gleichzeitige Übergänge brachten Chrome auf Android zum Absturz)
+  if (document.startViewTransition && fxMode() === 'normal') {
+    try {
+      var t = document.startViewTransition(set);
+      t.ready.then(function () {
+        var rad = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+        R.animate({ clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + rad + 'px at ' + x + 'px ' + y + 'px)'] }, { duration: 650, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' });
+      }).catch(function () {});
+      return;
+    } catch (e) {}
+  }
+  R.classList.add('thx'); set(); setTimeout(function () { R.classList.remove('thx'); }, 500);
+}
+
+/* Meldungen als Stapel: Tippen schließt, Erfolg zeichnet ein Häkchen */
+function toast(m) {
+  const t = document.getElementById('toast'), bad = /fehler|fehlgeschlagen|nicht möglich|keine berechtigung|keine verbindung|stimmt nicht|zu spät|voll|bitte /i.test(m);
+  if (bad) restoreRows();
+  const it = document.createElement('div'); it.className = 'ti'; it.setAttribute('role', bad ? 'alert' : 'status');
+  const hint = !bad && window.wexHint ? wexHint(m) : ''; if (hint) it.classList.add('hint');   // Hinweis („bitte … eingeben“): „!“ statt Haken
+  if (!bad) it.insertAdjacentHTML('afterbegin', hint || '<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" pathLength="1"/><path d="M7 12.5l3.2 3.2L17 9" pathLength="1"/></svg>');
+  const sp = document.createElement('span'); sp.textContent = m; it.append(sp);
+  const gone = () => { it.classList.add('out'); setTimeout(() => { it.remove(); if (!t.children.length) t.hidden = true; }, 260); };
+  it.onclick = gone; t.append(it); t.hidden = false;
+  while (t.children.length > 4) t.firstChild.remove();
+  setTimeout(gone, bad ? 5000 : 3200);
+  if (bad) hap([30, 40, 30]);
+}
+
+
+let lastSel = null;
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.closest('#modal')) return;
+  lastRow = b.closest('.chip,article'); lastSel = null;
+  if (lastRow && lastRow.matches('.chip') && b.dataset.id) lastSel = '.chip:has([data-id="' + CSS.escape(b.dataset.id) + '"])';
+  else if (lastRow && lastRow.dataset.ev) lastSel = 'article[data-ev="' + CSS.escape(lastRow.dataset.ev) + '"]';
+}, true);
+const curRow = () => lastRow && lastRow.isConnected ? lastRow : (lastSel && document.querySelector(lastSel));
+function restoreRows() { document.querySelectorAll('.rm').forEach(x => { x.style.visibility = ''; x.classList.remove('rm'); x.style.maxHeight = ''; }); }
+
+
+
+
+/* Zahlen rollen (Odometer): nur wenn sich der Wert seit dem letzten Anzeigen geändert hat, beim ersten Mal von 0 */
+const odoSeen = new Map(); let odoSig = null;
+function odoRun() {
+  if (RM()) return;
+  const sig = document.documentElement.dataset.view || ''; if (sig !== odoSig) { odoSig = sig; odoSeen.clear(); }
+  document.querySelectorAll('.odo').forEach(b => {
+    if (b.querySelector('.od')) return;
+    const key = b.dataset.k || '', txt = b.textContent;
+    if (odoSeen.get(key) === txt) return;
+    const prev = odoSeen.get(key) || ''; odoSeen.set(key, txt);
+    if (!/\d/.test(txt) || txt.length > 12) return;
+    b.setAttribute('aria-label', txt);
+    const cols = [];
+    b.innerHTML = [...txt].map((ch, i) => {
+      if (!/\d/.test(ch)) return '<u class="odx" aria-hidden="true">' + ch.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</u>';
+      const from = prev.length === txt.length && /\d/.test(prev[i]) ? +prev[i] : 0;
+      cols.push([from, +ch]);
+      return '<u class="od" aria-hidden="true"><u class="odc" style="transform:translateY(' + (-from * 1.15) + 'em)">' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => '<i>' + d + '</i>').join('') + '</u></u>';
+    }).join('');
+    const els = b.querySelectorAll('.odc'); void b.offsetHeight;
+    els.forEach((el, n) => { const w = el.children[cols[n][1]].offsetWidth; if (w) el.parentNode.style.width = w + 'px'; });
+    setTimeout(() => { if (b.isConnected && b.querySelector('.odc')) b.textContent = txt; }, 1400 + els.length * 70);
+    requestAnimationFrame(() => els.forEach((el, k) => { el.style.transitionDelay = (k * 40) + 'ms'; el.style.transform = 'translateY(' + (-cols[k][1] * 1.15) + 'em)'; }));
+  });
+}
+/* Fortschrittsbalken wachsen von links auf ihren Wert (beim ersten Anzeigen, nach Ansichtswechsel oder bei neuem Wert) */
+const barSeen = new Map(); let barSig = null;
+function barRun() {
+  if (RM()) return;
+  const sg = document.documentElement.dataset.view || ''; if (sg !== barSig) { barSig = sg; barSeen.clear(); }
+  document.querySelectorAll('.bar > i').forEach((b, n) => {
+    if (b.dataset.bo) return; b.dataset.bo = '1';
+    const w = b.style.width || '', key = b.dataset.k || n;
+    if (barSeen.get(key) === w) return; barSeen.set(key, w);
+    if (!w) return;
+    b.style.transformOrigin = 'left center';
+    b.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 800, delay: Math.min(n, 12) * 40, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+  });
+}
+let fxT = 0;
+new MutationObserver(() => { if (fxT) return; fxT = setTimeout(() => { fxT = 0; try { zwRun(); odoRun(); barRun(); navPill(); } catch (e) {} }, 60); }).observe(document.body, { childList: true, subtree: true });
+
+/* Tab-Markierung gleitet zum neuen Tab und streckt sich dabei */
+let pillX = null;
+function navPill() {
+  const nb = document.getElementById('nav'); if (!nb || nb.hidden) { pillX = null; return; }
+  let p = document.getElementById('navpill'); if (!p) { nb.insertAdjacentHTML('afterbegin', '<span id="navpill" aria-hidden="true"></span>'); p = document.getElementById('navpill'); }
+  const on = nb.querySelector('button.on'); if (!on || !on.offsetWidth) return;
+  const x = on.offsetLeft + on.offsetWidth / 2 - 29;
+  if (pillX === null || RM()) { p.style.transition = 'none'; p.style.transform = 'translateX(' + x + 'px)'; void p.offsetWidth; p.style.transition = ''; }
+  else if (Math.abs(x - pillX) > 1) {
+    const lo = Math.min(x, pillX); p.style.width = (58 + Math.abs(x - pillX)) + 'px'; p.style.transform = 'translateX(' + lo + 'px)';
+    setTimeout(() => { p.style.width = '58px'; p.style.transform = 'translateX(' + x + 'px)'; }, 170);
+  }
+  pillX = x;
+}
+addEventListener('resize', () => { pillX = null; navPill(); });
+
+/* Ansicht: barrierefrei / einfach (Schlüssel wie in Strichliste und Stundentracker) */
+const VM_KEYS = { simple: 'strichliste_simple', a11y: 'strichliste_a11y' };
+const vmOn = k => { try { return localStorage.getItem(VM_KEYS[k]) === '1'; } catch (e) { return false; } };
+function vmApply() { const h = document.documentElement; h.classList.toggle('a11y', vmOn('a11y')); h.classList.toggle('simple', vmOn('simple')); pillX = null; navPill(); }
+function vmSet(k, on) { try { localStorage.setItem(VM_KEYS[k], on ? '1' : '0'); } catch (e) {} vmApply(); }
+function handApply() { const v = handMode(), r = document.documentElement; r.classList.toggle('oh', !!v); r.classList.toggle('ohl', v === 'left'); document.querySelectorAll('[data-h]').forEach(b => b.classList.toggle('on', b.dataset.h === v)); }
+function setHandV(v) { try { if (v) localStorage.setItem('wex_hand', v); else localStorage.removeItem('wex_hand'); } catch (er) { } handApply(); }
+addEventListener('storage', e => { if (e.key === 'wex_hand') handApply(); if (e.key && /^strichliste_(a11y|simple)$/.test(e.key)) vmApply(); });
+/* Schwebender Einhand-Knopf: Tippen = Einhandmodus an/aus, Halten = Bildschirm absenken, in die Tonne ziehen = ausblenden (bis zum Neuladen) */
+(function () {
+  let gone = false, drag = false, pos = { s: 'r', y: 0.6 };
+  try { const p = JSON.parse(localStorage.getItem('wex_fab_pos') || 'null'); if (p && (p.s === 'l' || p.s === 'r') && p.y >= 0 && p.y <= 1) pos = p; } catch (e) { }
+  const b = document.createElement('button'); b.type = 'button'; b.id = 'ohFab'; b.hidden = true; b.setAttribute('aria-label', 'Einhandmodus');
+  b.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 013 0V12M11 11.5V4a1.5 1.5 0 013 0v7.5M14 11V5.5a1.5 1.5 0 013 0V15a6 6 0 01-6 6h-1a6 6 0 01-4.6-2.2L3.7 15.6a1.5 1.5 0 012.3-1.9L8 15.5"/></svg>';
+  const tr = document.createElement('div'); tr.id = 'ohTrash'; tr.hidden = true;
+  tr.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/></svg>';
+  document.body.append(b, tr);
+  const clampY = y => Math.min(Math.max(y, 90), innerHeight - 150);
+  function place() { b.style.top = clampY(pos.y * innerHeight - 26) + 'px'; b.style.left = pos.s === 'l' ? '10px' : 'auto'; b.style.right = pos.s === 'r' ? '10px' : 'auto'; }
+  const near = e => Math.hypot(e.clientX - innerWidth / 2, e.clientY - (innerHeight - 60)) < 70;
+  const low = on => { const r = document.documentElement; r.classList.toggle('lowered', on == null ? !r.classList.contains('lowered') : on); window.scrollTo(0, 0); };
+  function tap() {
+    const r = document.documentElement;
+    if (r.classList.contains('lowered')) return low(false);
+    const on = r.classList.contains('oh'); setHandV(on ? '' : (pos.s === 'l' ? 'left' : 'right'));
+    toast(on ? 'Einhandmodus aus' : 'Einhandmodus an');
+  }
+  let sx = 0, sy = 0, ox = 0, oy = 0, timer = 0, long = false;
+  b.addEventListener('pointerdown', e => {
+    b.setPointerCapture(e.pointerId); const r = b.getBoundingClientRect(); sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top; drag = false; long = false;
+    timer = setTimeout(() => { if (!drag) { long = true; low(); hap(20); } }, 550);
+  });
+  b.addEventListener('pointermove', e => {
+    if (!b.hasPointerCapture(e.pointerId)) return; const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (!drag && Math.hypot(dx, dy) > 8) { drag = true; clearTimeout(timer); tr.hidden = false; }
+    if (!drag) return; b.style.left = (ox + dx) + 'px'; b.style.top = (oy + dy) + 'px'; b.style.right = 'auto'; tr.classList.toggle('hot', near(e));
+  });
+  const end = (e, ok) => {
+    clearTimeout(timer); const was = drag; drag = false; tr.hidden = true; tr.classList.remove('hot');
+    if (was) { if (ok && near(e)) { gone = true; b.hidden = true; return; } const r = b.getBoundingClientRect(); pos = { s: r.left + 26 < innerWidth / 2 ? 'l' : 'r', y: Math.min(Math.max((r.top + 26) / innerHeight, 0.1), 0.85) }; try { localStorage.setItem('wex_fab_pos', JSON.stringify(pos)); } catch (er) { } place(); }
+    else if (ok && !long) tap();
+  };
+  b.addEventListener('pointerup', e => end(e, true)); b.addEventListener('pointercancel', e => end(e, false));
+  b.addEventListener('contextmenu', e => e.preventDefault());
+  let hint = false;
+  setInterval(() => {
+    const show = !gone && !!(window.shopReady && window.shopReady());
+    if (show && b.hidden) { place(); if (!hint && document.documentElement.classList.contains('wexfab')) { hint = true; try { if (localStorage.getItem('wex_fab') === '1' && !localStorage.getItem('wex_fab_hint')) { localStorage.setItem('wex_fab_hint', '1'); toast('Schwebender Knopf: tippen = Einhandmodus, halten = Bildschirm absenken, in die Tonne ziehen = ausblenden'); } } catch (er) { } } }
+    b.hidden = !show; if (show && !drag) place();
+  }, 1000);
+})();
+</script>
+
+<script type="module">
+/* =========================================================
+   Firebase: gleiches Projekt wie Getränke, Stundentracker und WexSuperAdmin – gleiche Konten.
+   Der Web-API-Schlüssel darf öffentlich sein; geschützt sind die Daten durch die Firestore-Regeln
+   (Abschnitt „WexShop“ in firestore.rules, maßgeblich im Repo wexhainis-stundentracker).
+   ========================================================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyAnNipndzNRd1jmZf_bJ0f4EqcQv5h6wBg",
+  authDomain: "wexhainis-getraenkestrichliste.firebaseapp.com",
+  projectId: "wexhainis-getraenkestrichliste",
+  storageBucket: "wexhainis-getraenkestrichliste.firebasestorage.app",
+  messagingSenderId: "561283415943",
+  appId: "1:561283415943:web:203c9735fb257aa5421d22"
+};
+const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www.gstatic.com/firebasejs/13.4.0/';   // Übung: Beispieldaten statt Firebase
+window.WEX_DEMO = { k: 'sh', tracks: [['member', 'Shop: aussuchen, bestellen, bezahlen', 'Größe wählen, Warenkorb, Abholen und Bezahlen, Bestellung stornieren']] };   // Übungen (Schritte: demo/guide.js)
+
+// Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
+const APP_VERSION = '1.0.0';
+const STN = { neu: 'Bestellt', ok: 'Bestätigt', ready: 'Abholbereit', done: 'Abgeholt', x: 'Storniert' }, FLOW = ['neu', 'ok', 'ready', 'done'];
+const API = 'https://europe-west3-wexhainis-getraenkestrichliste.cloudfunctions.net/shopApi';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const p2 = n => String(n).padStart(2, '0'), isoOf = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()), todayISO = () => isoOf(new Date());
+const dt = iso => iso ? iso.slice(8, 10) + '.' + iso.slice(5, 7) + '.' + iso.slice(0, 4) : '', dayT = t => dt(isoOf(new Date(t))), dayH = t => dayT(t) + ', ' + new Date(t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
+const eur = n => (+n || 0).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' }), r2 = n => Math.round(n * 100) / 100, plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
+const num = s => { const t = String(s == null ? '' : s).trim().replace(/\s|€/g, ''); if (!t) return null; const n = +(t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t); return isFinite(n) ? r2(n) : NaN; };
+const rid = () => Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+const ICON = {
+  shop: 'M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9a2.7 2.7 0 005.3 0 2.7 2.7 0 005.4 0A2.7 2.7 0 0020 9M9.5 20v-6h5v6',
+  cart: 'M3 4h2.5l2.2 11h10.6L20.5 7H6.3M9 20h.01M17 20h.01',
+  orders: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',
+  konto: 'M20 21a8 8 0 10-16 0M12 13a4 4 0 100-8 4 4 0 000 8z',
+  shirt: 'M8 3L3 6.5l2 4 2-1V21h10V9.5l2 1 2-4L16 3a4 4 0 01-8 0z',
+  copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
+  adm: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z',
+};
+const svg = (d, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const CK = '<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" pathLength="1"/><path d="M7 12.5l3.2 3.2L17 9" pathLength="1"/></svg>';
+
+let F, db, auth;
+const S = {
+  user: null, me: null, meLoaded: false, isSuper: false, view: 'shop', busy: false, err: '', users: null,
+  items: [], stock: {}, cfg: {}, admins: [], orders: [], pays: [], invs: [], loaded: {}, q: '', cat: '', ps: null, ord: '', fresh: '', imgs: {},
+  adm: 'best', aL: {}, aPays: [], aInvs: [], aMore: {}, year: new Date().getFullYear(), af: 'todo', aq: '', aord: '', note: null, edit: null, cf: null
+};
+const unsub = {};
+const stop = k => { if (unsub[k]) { try { unsub[k](); } catch (e) {} delete unsub[k]; } };
+
+/* ---------- kleine Helfer ---------- */
+function ask(title, text, okLabel = 'OK', danger = false, num = null) {
+  return new Promise(res => {
+    $('mT').textContent = title; $('mX').textContent = text || '';
+    const b = $('mB'); b.innerHTML = '';
+    let inp = null;
+    if (num) {
+      const w = document.createElement('div'); w.style.cssText = 'flex:1 1 100%';
+      w.innerHTML = `<label for="mNum">${esc(num.label)}</label><input id="mNum" type="number" inputmode="numeric" min="${num.min}" max="${num.max}" required>`;
+      b.append(w); inp = w.querySelector('input');
+    }
+    const ok = document.createElement('button'); ok.className = 'btn'; ok.textContent = okLabel;
+    const no = document.createElement('button'); no.className = 'btn sec'; no.textContent = 'Abbrechen';
+    const done = v => { $('modal').hidden = true; if (v === true && danger) { const r = curRow(); if (r && (okLabel === 'Löschen' || r.matches('.chip'))) collapseRow(r); } res(v); };
+    if (danger) { // Gedrückt halten zum Bestätigen (Tastatur: Enter/Leertaste bestätigt sofort)
+      ok.classList.add('hold'); ok.textContent = okLabel + ' · gedrückt halten'; ok.setAttribute('aria-label', okLabel + ' (gedrückt halten oder Eingabetaste)');
+      let raf = 0, t0 = 0; const MS = RM() ? 350 : 800;
+      const stop = () => { cancelAnimationFrame(raf); raf = 0; ok.classList.add('rel'); ok.style.setProperty('--hp', 0); };
+      const step = () => { const p = Math.min(1, (performance.now() - t0) / MS); ok.style.setProperty('--hp', p); if (p >= 1) { raf = 0; hap(25); done(true); } else raf = requestAnimationFrame(step); };
+      ok.addEventListener('pointerdown', ev => { if (ev.button) return; ev.preventDefault(); t0 = performance.now(); ok.classList.remove('rel'); ok.style.setProperty('--hp', 0); try { ok.setPointerCapture(ev.pointerId); } catch (e) {} raf = requestAnimationFrame(step); });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => ok.addEventListener(n, () => { if (raf) stop(); }));
+      ok.addEventListener('contextmenu', ev => ev.preventDefault());
+      ok.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); done(true); } });
+    }
+    ok.onclick = () => {
+      if (danger) return;
+      if (!inp) return done(true);
+      const v = parseInt(inp.value, 10);
+      if (!(v >= num.min && v <= num.max)) { toast('Bitte eine Zahl von ' + num.min + ' bis ' + num.max + ' eingeben.'); inp.focus(); return; }
+      done(v);
+    };
+    no.onclick = () => done(inp ? null : false);
+    b.append(no, ok); $('modal').hidden = false; setTimeout(() => (inp || ok).focus(), 30);
+  });
+}
+/* Fenster mit Eingabefeldern: liefert { name: wert } oder null. check(werte) gibt eine Fehlermeldung zurück oder nichts */
+function dlg(title, text, html, okLabel, check) {
+  return new Promise(res => {
+    $('mT').textContent = title; $('mX').textContent = text || ''; const b = $('mB'), f = document.createElement('form'); f.className = 'dl'; f.noValidate = true; b.innerHTML = '';
+    f.innerHTML = html + '<div class="btns"><button type="button" class="btn sec" data-no>Abbrechen</button><button type="submit" class="btn">' + esc(okLabel) + '</button></div>'; b.append(f);
+    const done = v => { $('modal').hidden = true; res(v); }; f.querySelector('[data-no]').onclick = () => done(null);
+    f.onsubmit = e => { e.preventDefault(); e.stopPropagation(); const v = {}; [...f.elements].forEach(x => { if (x.name && (x.type !== 'radio' || x.checked)) v[x.name] = x.type === 'checkbox' ? x.checked : x.value.trim(); }); const m = check && check(v); if (m) { toast(m, true); return; } done(v); };
+    $('modal').hidden = false; setTimeout(() => { const i = f.querySelector('input:not([type=radio]):not([type=checkbox]),textarea'); if (i) i.focus(); }, 40);
+  });
+}
+const errMsg = e => e && e.userMsg ? e.userMsg : e && e.code === 'permission-denied' ? 'Keine Berechtigung.' : e && e.code === 'unavailable' ? 'Keine Verbindung. Bitte später nochmal versuchen.' : (e && e.message) || 'Unbekannter Fehler';
+const userErr = m => Object.assign(new Error(m), { userMsg: m });
+const myName = () => (S.me && S.me.name) || '';
+// Zugang: Konto freigeschaltet UND vom Super-Admin für den Shop freigegeben (users.shop, Admin-App). Standard: niemand
+const acctOk = () => !!S.me && S.me.pending !== true && S.me.blocked !== true && S.me.deleted !== true;
+const active = () => S.isSuper || (acctOk() && S.me.shop === true);
+const isAdm = () => S.isSuper || (S.admins.includes(S.user && S.user.uid) && active());
+if (!window.wexNkH) Object.assign(window, { wexNkOn: () => false, wexNk: () => '', wexNkH: (u, n) => esc(n), wexNkT: (u, n) => n, wexNkRow: () => '' });   // älterer Kern im Zwischenspeicher
+/* Bestellen, Zahlungen, Rechnungen: alles über den Server (functions/shop.js im Repo wexhainis-strichliste); in der Übung nur im Übungsspeicher */
+async function api(op, data) {
+  if (window.__DEMO) return (await import('./demo/api.js')).run(op, data, { F, db, uid: S.user.uid, name: myName() });
+  if (navigator.onLine === false) throw userErr('Dafür brauchst du Internet. Bitte später noch einmal versuchen.');
+  let r, j; try { r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + await S.user.getIdToken() }, body: JSON.stringify(Object.assign({ op }, data)) }); j = await r.json(); }
+  catch (e) { console.warn('shopApi', e); throw userErr('Keine Verbindung zum Server. Bitte versuche es noch einmal.'); }
+  if (!r.ok) throw userErr(j.error || 'Das hat nicht geklappt.'); return j;
+}
+const payLib = () => window.wexPay ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = '/wexhainis-stundentracker/core/wex-pay.js'; s.onload = res; s.onerror = () => { s.remove(); rej(userErr('Nicht geladen. Bitte prüfe deine Verbindung.')); }; document.head.append(s); });
+
+/* ---------- Artikel, Bestand, Warenkorb ---------- */
+const itBy = id => S.items.find(x => x.id === id), itSort = L => L.slice().sort((a, b) => (a.sort || 0) - (b.sort || 0) || a.name.localeCompare(b.name, 'de'));
+const vKeys = it => (it.vars || []).length ? it.vars.map(v => v.k) : ['_'], vOf = (it, k) => (it.vars || []).find(v => v.k === k), vPrice = (it, k) => { const v = vOf(it, k); return v && typeof v.p === 'number' ? v.p : it.price; };
+const stockOf = (id, k) => { const n = (S.stock[id] || {})[k]; return typeof n === 'number' ? n : null; };   // null = auf Bestellung, kein Limit
+const closedIt = it => !!it.until && it.until < todayISO();
+const isOut = it => vKeys(it).every(k => stockOf(it.id, k) === 0);
+const shopZu = () => S.cfg.open === false;
+let cart = { l: [], place: '', pay: '', note: '', key: '' };
+const cartK = () => 'wexshop_cart_' + (S.user ? S.user.uid : '');
+function cartLoad() { cart = { l: [], place: '', pay: '', note: '', key: '' }; try { const c = JSON.parse(localStorage.getItem(cartK()) || 'null'); if (c && Array.isArray(c.l)) cart = Object.assign(cart, c); } catch (e) {} }
+function cartSave(same) { if (!same) cart.key = ''; try { localStorage.setItem(cartK(), JSON.stringify(cart)); } catch (e) {} }
+const inCart = (id, k) => cart.l.filter(x => x.id === id && (k == null || x.v === k)).reduce((a, x) => a + x.q, 0), cartN = () => cart.l.reduce((a, x) => a + x.q, 0);
+const maxQ = (id, k) => { const n = stockOf(id, k); return Math.min(50, n == null ? 50 : n); };
+function cartRows() {
+  return cart.l.map(x => { const it = itBy(x.id), v = it && vOf(it, x.v), ok = !!it && it.on !== false && ((it.vars || []).length ? !!v : x.v === '_'), max = maxQ(x.id, x.v);
+    return { x, it, name: it ? it.name : 'Artikel nicht mehr im Shop', vn: v ? v.n : '', p: ok ? vPrice(it, x.v) : 0, max, bad: !ok ? 'Nicht mehr im Shop. Bitte entfernen.' : closedIt(it) ? 'Bestellschluss vorbei. Bitte entfernen.' : max < 1 ? 'Ausverkauft. Bitte entfernen.' : x.q > max ? 'Nur noch ' + max + ' da. Bitte weniger nehmen.' : '' }; });
+}
+const cartSum = R => r2(R.reduce((a, r) => a + r.p * r.x.q, 0));
+function cartAdd(id, k, q) { const x = cart.l.find(y => y.id === id && y.v === k), n = Math.min(maxQ(id, k), (x ? x.q : 0) + q); if (x) x.q = n; else cart.l.push({ id, v: k, q: n }); cartSave(); }
+const openOf = o => o.st === 'x' ? -r2(o.paid || 0) : r2(o.sum - (o.paid || 0));
+const cntOf = o => plural(o.items.reduce((a, x) => a + x.q, 0), 'Artikel', 'Artikel');
+const thumb = (id, c) => { const it = itBy(id); return `<span class="th ${c || ''}">${it && it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy">` : svg(ICON.shirt, 24)}</span>`; };
+const zweck = o => 'Shop ' + o.nr + ' ' + o.name;
+/* ---------- Konto-Knopf oben (wie Strichliste/Stundentracker): Profilbild bzw. Initialen, „Name · Rolle ▾“ ---------- */
+const initials = n => { const p = String(n || '?').trim().split(/\s+/); return ((p[0] || '?')[0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase(); };
+let avImg = null, avFor = '';
+function whoRender() {
+  const w = $('who'); w.hidden = !S.user || wexOneAcct(); if (!S.user) return;
+  if (avFor !== S.user.uid && db) { avFor = S.user.uid; avImg = null; const uid = S.user.uid; F.getDoc(F.doc(db, 'avatars', uid)).then(x => { if (S.user && S.user.uid === uid && x.exists() && x.data().img) { avImg = x.data().img; whoRender(); } }).catch(() => {}); }
+  const nm = myName(), ok = !!(S.me && nm);
+  const html = (ok ? '<span class="av" aria-hidden="true">' + (avImg ? '<img src="' + esc(avImg) + '" alt="">' : esc(initials(nm))) + '</span><span>' + esc(nm) + ' · ' + (S.isSuper ? 'Super-Admin' : isAdm() ? 'Shop-Admin' : 'Mitglied') + ' ▾</span>' : '<span>' + esc(S.user.email || 'Konto') + ' ▾</span>');
+  if (w.dataset.h !== html) { w.dataset.h = html; w.innerHTML = html; }
+}
+/* ---------- Hilfe (Knopf „?“ oben, wie in Strichliste und Stundentracker) ---------- */
+$('helpBtn').onclick = () => {
+  $('mT').textContent = 'So funktioniert der Shop'; $('mX').textContent = '';
+  $('mB').innerHTML = '<div style="flex:1 1 100%"><div class="help">' + (window.wexDemo ? wexDemo.html() : '') + '<p>Hier bestellst du Sachen vom Verein: Kleidung, Pins und mehr. Abgeholt wird vor Ort.</p><h4>Bestellen</h4><ul><li>Artikel antippen, Größe und Anzahl wählen, <b>In den Warenkorb</b>.</li><li>Im <b>Warenkorb</b> wählst du, wo du abholst und wie du bezahlst. Danach tippst du auf <b>Zahlungspflichtig bestellen</b>.</li><li>Du bekommst eine Bestellnummer. Unter <b>Bestellt</b> siehst du immer den Stand.</li></ul><h4>Bezahlen</h4><p>Bei Überweisung stehen Bankdaten, Verwendungszweck und ein QR-Code in der Bestellung. Tippe danach auf <b>Ich habe überwiesen</b>. Bar bezahlst du beim Abholen.</p><h4>Stornieren</h4><p>Das geht selbst, solange die Bestellung noch nicht bestätigt ist. Danach frag bitte den Shop-Admin.</p><h4>Rechnung</h4><p>Hat der Shop-Admin eine Rechnung erstellt, lädst du sie in der Bestellung als PDF herunter.</p><h4>Auf Bestellung</h4><p>Steht das am Artikel, wird er erst besorgt. Bei einem Bestellschluss kannst du nur bis zu diesem Tag bestellen.</p><h4>Ohne Netz?</h4><p>Stöbern und den Warenkorb füllen geht auch ohne Internet, zum Bestellen brauchst du eine Verbindung.</p></div><div class="btns"><button type="button" class="btn sec" id="acX">Schließen</button></div></div>';
+  $('acX').onclick = () => { $('modal').hidden = true; };
+  $('modal').hidden = false;
+};
+/* ---------- Theme ---------- */
+/* Gleiche Symbole wie in allen Wex-Apps (Strich-Icons aus WexCore): Halbkreis = Auto, Sonne = Hell, Mond = Dunkel */
+const THEME_LABEL = {
+  auto: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 000 18z" fill="currentColor"/></svg>',
+  light: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg>',
+  dark: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 009 9 9 9 0 11-9-9z"/></svg>' }, THEME_NAME = { auto: 'Auto', light: 'Hell', dark: 'Dunkel' };
+function applyTheme(m) {
+  const r = document.documentElement;
+  const dark = m === 'dark' || (m === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  const nx = dark ? 'dark' : 'light'; themeSwap(r.dataset.theme, nx, () => { r.dataset.theme = nx; }); r.dataset.mode = m; $('themeBtn').innerHTML = THEME_LABEL[m] + '<span>' + THEME_NAME[m] + '</span>'; $('themeBtn').setAttribute('aria-label', 'Darstellung: ' + THEME_NAME[m]); $('themeBtn').title = 'Darstellung: ' + THEME_NAME[m];
+}
+$('themeBtn').onclick = () => {
+  const order = ['auto', 'light', 'dark'], cur = document.documentElement.dataset.mode || 'auto', next = order[(order.indexOf(cur) + 1) % 3];
+  try { localStorage.setItem('wex_theme', next); } catch (e) {}
+  applyTheme(next); hap(10); toast(next === 'auto' ? 'Automatisch: wie das Handy' : next === 'light' ? 'Heller Modus' : 'Dunkler Modus');
+};
+applyTheme(document.documentElement.dataset.mode || 'auto');
+// Hell/Dunkel gilt für alle Wex-Apps (wex_theme): Änderung in einer anderen App/einem anderen Tab übernehmen
+addEventListener('storage', e => { window.__thQuiet = true; try { if (e.key === 'wex_theme') applyTheme(e.newValue || 'auto'); } finally { window.__thQuiet = false; } });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme(document.documentElement.dataset.mode || 'auto'));
+const setNet = () => { const on = navigator.onLine; $('net').textContent = window.wexNetT ? wexNetT(on) : on ? 'online' : 'offline'; $('net').classList.toggle('off', !on); };
+addEventListener('online', setNet); addEventListener('offline', setNet); addEventListener('wexpend', setNet); setNet();
+let FB_UI = null;   // Kontakt & Feedback (WexBase)
+function footRender() { if (db && F && window.wexContact) { FB_UI = FB_UI || wexContact({ app: 'WexShop', ver: APP_VERSION, F, db, user: () => S.user, name: () => myName() }); FB_UI.sync(); } $('foot').innerHTML = S.isSuper ? '<button type="button" class="fv" id="fVer" aria-label="Versionsverlauf (nur Super-Admin)">WexShop ' + APP_VERSION + '</button>' : 'WexShop ' + APP_VERSION; $('foot').innerHTML += ' · <button type="button" class="fpv" data-wexpriv>Datenschutz</button>'; dsSync(); }
+let PV = null;   // Datenschutz (WexBase wexPrivacy), Text und Verwaltung gemeinsam für alle Apps
+function dsSync() { if (!db || !F || !window.wexPrivacy) return; PV = PV || wexPrivacy({ app: 'sh', F, db, user: () => S.user, me: () => S.me, isSuper: () => S.isSuper }); if (!S.user || (S.meLoaded && S.supChecked)) PV.sync(); }
+/* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
+const CHANGELOG = [
+  ['1.0.0', ['Erste Version: Artikel mit Bildern, Größen und Bestand, Warenkorb, Bestellung mit Nummer, Abholung.', 'Bezahlen per Überweisung (mit QR-Code) oder bar bei Abholung, Rechnung als PDF.', 'Shop-Admins: Bestellungen, eigene Kasse, Rechnungen, Artikel und Einstellungen.']]
+];
+function showChangelog() {
+  if (!S.isSuper) return;
+  $('mT').textContent = '🕘 Versionsverlauf'; $('mX').textContent = '';
+  $('mB').innerHTML = '<div style="flex:1 1 100%">' + (window.wexChangelogHTML ? wexChangelogHTML(CHANGELOG.map(x => ({ v: x[0], i: x[1] })), APP_VERSION) : '') +
+    '<button type="button" class="wcl-x" id="acX" aria-label="Schließen">×</button></div>';   // rundes X oben rechts wie in der Strichliste
+  $('acX').onclick = () => { $('modal').hidden = true; };
+  $('modal').hidden = false;
+}
+document.addEventListener('click', e => { if (e.target.closest('#fVer')) showChangelog(); });
+footRender();
+
+async function initFirebase() {
+  const [appM, authM, fsM] = await Promise.all([import(FB + 'firebase-app.js'), import(FB + 'firebase-auth.js'), import(FB + 'firebase-firestore.js')]);
+  F = Object.assign({}, appM, authM, fsM);
+  const app = F.initializeApp(firebaseConfig);
+  try { db = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) }); }
+  catch (e) { db = F.getFirestore(app); }
+  auth = F.getAuth(app);
+  if (window.wexHook) wexHook(F, db);   // WexBase: Ladekreis/Haken bei Speichern & Co.
+  let introTried = false;
+  F.onAuthStateChanged(auth, async u => {
+    if (u && !u.isAnonymous && !introTried) { introTried = true; try { if (window.wexIntro && wexIntro.auto) wexIntro.auto({ name: () => myName(), ready: () => S.meLoaded, load: () => F.getDoc(F.doc(db, 'config', 'intro')).then(x => x.exists() ? x.data() : null) }); } catch (e) {} }   // Intro beim Öffnen der App
+    S.authKnown = true; Object.keys(unsub).forEach(stop);
+    Object.assign(S, { user: u, me: null, meLoaded: false, isSuper: false, supChecked: false, users: null, items: [], stock: {}, cfg: {}, admins: [], orders: [], pays: [], invs: [], loaded: {}, imgs: {}, aL: {}, aPays: [], aInvs: [], aMore: {}, note: null, edit: null, cf: null, ord: '', aord: '', fresh: '', err: '' });
+    footRender(); if (!u) { render(); return; }
+    render();
+    unsub.me = F.onSnapshot(F.doc(db, 'users', u.uid), snap => { S.me = snap.exists() ? snap.data() : null; if (window.wexHubGo && wexHubGo(S.me)) return; S.meLoaded = true; sync(); render(); dsSync(); }, e => { S.meLoaded = true; S.err = 'Profil: ' + errMsg(e); render(); });
+    // Super-Admin erkennen: supercheck/x lesen erlauben die Regeln nur Super-Admins
+    let sup = false;
+    try { await F.getDoc(F.doc(db, 'supercheck', 'x')); sup = true; } catch (e) { sup = false; }
+    if (S.user !== u) return;
+    S.isSuper = sup; S.supChecked = true; footRender(); sync(); render();
+  });
+}
+let syncKey = '';
+const docs = s => s.docs.map(d => Object.assign({ id: d.id }, d.data()));
+const C = (c, ...w) => { const r = F.collection(db, c); return w.length ? F.query(r, ...w) : r; };
+function sync() {
+  const key = S.user && S.meLoaded && active() ? S.user.uid : '';
+  if (key === syncKey) return;
+  Object.keys(unsub).filter(k => k !== 'me').forEach(stop); syncKey = key; admKey = ''; itKey = ''; if (window.wexNmStop) wexNmStop();
+  if (!key) return;
+  cartLoad(); if (window.wexNmStart) wexNmStart({ F, db, uid: S.user.uid, on: render });
+  const fail = n => e => { S.err = n + ': ' + errMsg(e); render(); }, W = F.where('uid', '==', S.user.uid);
+  unsub.adms = F.onSnapshot(F.doc(db, 'shopcfg', 'main'), s => { S.admins = (s.exists() && s.data().admins) || []; whoRender(); itemsOn(); admOn(); render(); }, () => {});
+  unsub.cfg = F.onSnapshot(F.doc(db, 'shopcfg', 'shop'), s => { S.cfg = s.exists() ? s.data() : {}; S.loaded.cfg = true; render(); }, fail('Einstellungen'));
+  unsub.stock = F.onSnapshot(C('shopStock'), s => { S.stock = {}; s.docs.forEach(d => { S.stock[d.id] = d.data().s || {}; }); S.loaded.stock = true; render(); }, fail('Bestand'));
+  unsub.ord = F.onSnapshot(C('shopOrders', W), s => { S.orders = docs(s).sort((a, b) => b.t - a.t); S.loaded.ord = true; render(); }, fail('Bestellungen'));
+  unsub.pays = F.onSnapshot(C('shopPays', W), s => { S.pays = docs(s); render(); }, e => console.warn('Zahlungen', e));
+  unsub.invs = F.onSnapshot(C('shopInv', W), s => { S.invs = docs(s); render(); }, e => console.warn('Rechnungen', e));
+  // „Update erzwingen“ aus der Admin-App (config/shopapp.force): beim ersten Lesen nur merken, bei späterer Änderung neu laden
+  let forceSeen = null;
+  unsub.app = F.onSnapshot(F.doc(db, 'config', 'shopapp'), s => { const v = (s.exists() && +s.data().force) || 0; if (forceSeen === null || v <= forceSeen) { forceSeen = v; return; } forceSeen = v; UPD.check().finally(() => setTimeout(() => UPD.want(), 1500)); }, () => {});
+  seenLast = 0; seenPing();
+}
+// Mitglieder sehen nur sichtbare Artikel, Shop-Admins alle
+let itKey = '', admKey = '';
+function itemsOn() {
+  const k = isAdm() ? 'alle' : 'an'; if (k === itKey) return; itKey = k; stop('items');
+  unsub.items = F.onSnapshot(k === 'alle' ? C('shopItems') : C('shopItems', F.where('on', '==', true)), s => { S.items = itSort(docs(s)); S.loaded.items = true; render(); }, e => { S.err = 'Artikel: ' + errMsg(e); render(); });
+}
+// Verwaltung: gewähltes Jahr, dazu alles Offene aus anderen Jahren
+function admOn() {
+  const k = isAdm() ? String(S.year) : ''; if (k === admKey) return; admKey = k; ['aY', 'aS', 'aD', 'aP', 'aI'].forEach(stop); S.aL = {}; S.aPays = []; S.aInvs = []; if (!k) return;
+  const L = (n, q) => { unsub[n] = F.onSnapshot(q, s => { S.aL[n] = docs(s); render(); }, e => { S.err = 'Bestellungen: ' + errMsg(e); render(); }); }, Y = F.where('year', '==', S.year);
+  L('aY', C('shopOrders', Y)); L('aS', C('shopOrders', F.where('st', 'in', ['neu', 'ok', 'ready']))); L('aD', C('shopOrders', F.where('due', '==', true)));
+  unsub.aP = F.onSnapshot(C('shopPays', Y), s => { S.aPays = docs(s); render(); }, e => console.warn('Zahlungen', e));
+  unsub.aI = F.onSnapshot(C('shopInv', Y), s => { S.aInvs = docs(s); render(); }, e => console.warn('Rechnungen', e));
+}
+const aAll = () => { const m = new Map(); ['aD', 'aS', 'aY'].forEach(k => (S.aL[k] || []).forEach(o => m.set(o.id, o))); return [...m.values()].sort((a, b) => b.t - a.t); };
+/* „Zuletzt online“ + genutzte Version für die Admin-App: jedes Mitglied schreibt nur shopseen/{eigene uid} (Uhrzeit vom Server) */
+let seenLast = 0;
+function seenPing(off) {
+  if (!S.user || !syncKey || !db) return;
+  const now = Date.now(); if (!off && now - seenLast < 110000) return; seenLast = now;
+  F.setDoc(F.doc(db, 'shopseen', S.user.uid), { open: F.serverTimestamp(), on: !off && !document.hidden, v: APP_VERSION }, { merge: true }).catch(e => console.warn('Online-Status', e));
+}
+setInterval(() => { if (!document.hidden) seenPing(); }, 120000);
+document.addEventListener('visibilitychange', () => { seenLast = 0; seenPing(document.hidden); });
+addEventListener('pagehide', () => seenPing(true));
+
+async function run(fn, okText, btn) {
+  if (S.busy) return false; const rect = btn && btn.getBoundingClientRect(); S.busy = true; render(); let ok = false;
+  try { const r = await wexSend(fn, e => { $('app')._wd = null; console.warn(e); toast('Nicht gespeichert: ' + errMsg(e), true); render(); }); ok = true; if (r === 'q') toast('Gespeichert – wird gesendet, sobald du online bist.'); else if (okText) { toast(okText); if (rect) checkPop(rect); } }
+  catch (e) { $('app')._wd = null; console.warn(e); toast(errMsg(e), true); }
+  finally { S.busy = false; render(true); }
+  return ok;
+}
+
+/* ---------- Anzeige ---------- */
+const SK = '<div class="skel" role="status" aria-label="Lädt …"><i></i><i></i><i></i></div>';
+function render(force) {
+  const app = $('app'), nav = $('nav');
+  whoRender();
+  if (F === undefined) return;
+  if (!S.user && !S.authKnown) { nav.hidden = true; if (!app.querySelector('.skel')) app.innerHTML = SK; return; }
+  if (!S.user) { nav.hidden = true; psClose(); delete nav.dataset.h; if (!$('login')) renderLogin(app); return; }
+  if (!S.meLoaded) { nav.hidden = true; app.innerHTML = SK; return; }
+  if (!active()) { nav.hidden = true; psClose(); return renderGate(app); }
+  if (S.view === 'adm' && !isAdm()) S.view = 'shop';
+  const todo = isAdm() ? aAll().filter(o => o.st === 'neu' || o.told).length : 0, rdy = S.orders.filter(o => o.st === 'ready').length, n = cartN();
+  const tabs = [['shop', 'Shop', ICON.shop, 0], ['cart', 'Warenkorb', ICON.cart, n], ['orders', 'Bestellt', ICON.orders, rdy]].concat(isAdm() ? [['adm', 'Verwaltung', ICON.adm, todo]] : []).concat([['konto', wexOneAcct() ? 'Mehr' : 'Konto', ICON.konto, 0]]);
+  nav.hidden = false;
+  const navHtml = tabs.map(([k, l, ic, b]) => `<button type="button" data-v="${k}" class="${S.view === k ? 'on' : ''}" ${S.view === k ? 'aria-current="page"' : ''}><span class="ic">${svg(ic)}</span>${l}${b ? `<span class="badge">${b}</span>` : ''}</button>`).join('');
+  if (nav.dataset.h !== navHtml) { const pill = $('navpill'); nav.dataset.h = navHtml; nav.innerHTML = navHtml; if (pill) nav.prepend(pill); navPill(); }
+  document.documentElement.dataset.view = S.view;
+  const ready = S.loaded.items && S.loaded.stock && S.loaded.cfg && S.loaded.ord;
+  if (ready && goTo) { const g = goTo; goTo = ''; if (openGo(g)) return; }
+  const key = S.view + (S.view === 'adm' ? ':' + S.adm + (S.edit ? ':e' : '') : '');
+  if (!force && app.dataset.v === key && ((S.edit && $('itF')) || (S.view === 'adm' && S.adm === 'set' && $('cfF')))) return;   // offenes Formular nicht bei jeder Live-Änderung neu zeichnen
+  const err = S.err ? `<div class="err">${esc(S.err)}</div>` : '';
+  const a = document.activeElement, kf = a && a.id && app.contains(a) ? { id: a.id, s: a.selectionStart, e: a.selectionEnd, v: a.value } : null;
+  const html = !ready ? `<div class="view">${err}${SK}</div>` : S.view === 'shop' ? viewShop(err) : S.view === 'cart' ? viewCart(err) : S.view === 'orders' ? viewOrders(err) : S.view === 'konto' ? `<div class="view">${wexOneAcct() ? '<h2>Mehr</h2>' + wexAcctCard() : '<h2>Mein Konto</h2><div id="acctV"></div>'}<div class="card"><h3>Benachrichtigungen vom Shop</h3><p class="mut" style="margin:4px 0 0">Wenn deine Bestellung bestätigt oder abholbereit ist, kommt eine Nachricht über WexApps oder die Getränke-App, je nachdem wo du Benachrichtigungen angeschaltet hast.</p></div></div>` : viewAdm(err);
+  if (app.dataset.v !== key || (S.view === 'konto' && !wexOneAcct()) || (force && (S.edit || S.adm === 'set'))) app._wd = null;
+  const draw = () => { if (window.wexDraw) { if (!wexDraw(app, html)) return; } else app.innerHTML = html; app.dataset.v = key; };
+  if (window.wexKeepUI) wexKeepUI(app, draw, key); else draw();
+  if (S.view === 'konto' && ready && $('acctV') && !$('acctV').firstChild) acctFill($('acctV'), true);
+  if (kf && $(kf.id) && $(kf.id) !== document.activeElement) try { const i = $(kf.id); i.focus({ preventScroll: true }); if (kf.s != null && i.setSelectionRange) i.setSelectionRange(kf.s, kf.e); } catch (e) {}
+  psDraw();
+}
+const go = (v, o) => { S.view = v; Object.assign(S, { ord: '', aord: '', edit: null, cf: null, fresh: '' }, o || {}); if (o && o.aord) noteOn(o.aord); render(); scrollTo({ top: 0 }); };
+/* Ziel einer Push: o:Nr. = eigene Bestellung, adm:Nr. = Verwaltung */
+let goTo = (() => { try { const g = new URLSearchParams(location.search).get('go') || ''; if (g) history.replaceState(history.state, '', location.pathname + location.hash); return g.replace(/^sh:/, ''); } catch (e) { return ''; } })();
+function openGo(g) {
+  const m = /^(o|adm):(S-\d{4}-\d+)$/.exec(g); if (!m) { if (g === 'adm' && isAdm()) { go('adm', { adm: 'best' }); return true; } return false; }
+  const mine = S.orders.some(o => o.id === m[2]), adm = m[1] === 'adm' && isAdm(); if (adm) go('adm', { adm: 'best', af: 'all', aord: m[2] }); else if (mine) go('orders', { ord: m[2] }); else go('orders'); return true;
+}
+if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { const g = String((e.data && e.data.go) || '').replace(/^sh:/, ''); if (g && S.user) { goTo = g; render(true); } });
+
+function renderLogin(app) {
+  app.innerHTML = `<div class="view">
+    <h2>Anmelden</h2><p class="lead">Mit demselben Konto wie in der Getränke-App und im Stundentracker.</p>
+    <form class="card" id="login">
+      <label for="aMail">E-Mail</label><input id="aMail" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" required>
+      <label for="aPw">Passwort</label><div class="pw"><input id="aPw" type="password" autocomplete="current-password" required><button type="button" data-a="eye" aria-label="Passwort anzeigen">👁</button></div>
+      <div class="btns"><button class="btn" type="submit">Anmelden</button></div>
+      <div class="btns"><button class="btn sec" type="button" data-a="forgot">Passwort vergessen?</button></div>
+      <p class="mut" style="margin:12px 0 0;font-size:.85rem">Noch kein Konto? Registriere dich in der Getränke-App oder im Stundentracker. Nach der Freischaltung kannst du dich hier anmelden.</p>
+    </form></div>`;
+}
+function renderGate(app) {
+  if (!S.supChecked) { app.innerHTML = '<div class="skel" role="status" aria-label="Lädt …"><i></i><i></i><i></i></div>'; return; }
+  const why = !S.me ? 'Für dein Konto gibt es noch kein Profil. Melde dich einmal in der Getränke-App oder im Stundentracker an.'
+    : S.me.pending ? 'Dein Konto wartet noch auf die Freischaltung durch den Verein.'
+    : acctOk() && S.me.shopBlock ? 'Du bist für den Shop gesperrt. Deine anderen Wex-Apps kannst du weiter nutzen. Fragen? Wende dich an den Vorstand.'
+    : acctOk() ? 'Dein Konto ist für den Shop noch nicht freigegeben. Möchtest du etwas bestellen, frag den Verein. Sobald du freigegeben bist, geht es hier von selbst los.'
+    : 'Dein Konto ist gesperrt. Wende dich an den Vorstand.';
+  app.innerHTML = `<div class="view"><div class="card"><h3>Noch kein Zugang</h3><p class="mut">${esc(why)}</p><div class="btns"><button class="btn sec" data-a="logout">Abmelden</button></div></div></div>`;
+}
+
+/* ---------- Shop ---------- */
+function tagOf(it) {
+  if (closedIt(it)) return ['Bestellschluss vorbei']; if (isOut(it)) return ['Ausverkauft'];
+  const L = vKeys(it).map(k => stockOf(it.id, k)); if (it.until) return ['Bis ' + dt(it.until).slice(0, 6), 'w'];
+  if (L.every(n => n != null)) { const s = L.reduce((a, n) => a + n, 0); if (s <= 3) return ['Nur noch ' + s, 'w']; } else if (L.every(n => n == null)) return null; return null;
+}
+const priceTx = it => { const P = vKeys(it).map(k => vPrice(it, k)), lo = Math.min(...P); return (Math.max(...P) > lo ? 'ab ' : '') + (lo ? eur(lo) : 'kostenlos'); };
+function card(it) {
+  const t = tagOf(it), n = inCart(it.id), off = closedIt(it) || isOut(it);
+  return `<button type="button" class="pc${off ? ' off' : ''}" data-a="open" data-id="${esc(it.id)}"><span class="pi">${it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy">` : svg(ICON.shirt, 52)}${t ? `<span class="tag ${t[1] || ''}">${esc(t[0])}</span>` : ''}${n ? `<span class="incart" aria-label="${n} im Warenkorb">${n}×</span>` : ''}</span><span class="pt"><b>${esc(it.name)}</b>${(it.vars || []).length > 1 ? `<small>${esc(plural(it.vars.length, 'Auswahl', 'zur Auswahl'))}</small>` : ''}<span class="pr">${priceTx(it)}</span></span></button>`;
+}
+const zuBox = () => shopZu() ? `<div class="info zu"><b>Der Shop ist gerade geschlossen.</b>${S.cfg.closed ? '\n' + esc(S.cfg.closed) : ''}</div>` : '';
+function viewShop(err) {
+  const vis = S.items.filter(i => i.on !== false), cats = [...new Set(vis.map(i => i.cat).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'de')); if (S.cat && !cats.includes(S.cat)) S.cat = '';
+  const q = S.q.trim().toLowerCase(), L = vis.filter(i => (!S.cat || i.cat === S.cat) && (!q || (i.name + ' ' + (i.cat || '') + ' ' + (i.desc || '')).toLowerCase().includes(q)));
+  const R = cartRows(), n = cartN();
+  return `<div class="view shopv">${err}<div class="smain">${zuBox()}${S.cfg.info ? `<div class="info">${esc(S.cfg.info)}</div>` : ''}
+    ${vis.length > 5 ? `<div class="sbar"><input id="sq" type="search" placeholder="Suchen" aria-label="Artikel suchen" value="${esc(S.q)}" autocomplete="off"></div>` : ''}
+    ${cats.length > 1 ? `<div class="cats" role="group" aria-label="Kategorien">${['', ...cats].map(c => `<button type="button" class="${S.cat === c ? 'on' : ''}" data-a="cat" data-c="${esc(c)}" aria-pressed="${S.cat === c}">${esc(c || 'Alles')}</button>`).join('')}</div>` : ''}
+    ${L.length ? `<div class="pg">${L.map(card).join('')}</div>` : `<div class="card empty">${vis.length ? 'Nichts gefunden.' : 'Noch keine Artikel im Shop.' + (isAdm() ? '<div class="btns"><button type="button" class="btn" data-a="new">Ersten Artikel anlegen</button></div>' : '')}</div>`}</div>
+    <aside class="aside card" aria-label="Warenkorb"><h3>Warenkorb</h3>${n ? R.map(r => `<div class="sum"><span>${r.x.q}× ${esc(r.name)}${r.vn ? ' <small class="mut">' + esc(r.vn) + '</small>' : ''}</span><span>${eur(r.p * r.x.q)}</span></div>`).join('') + `<div class="sum t"><span>Summe</span><span>${eur(cartSum(R))}</span></div><div class="btns"><button type="button" class="btn" data-a="nav" data-v="cart">Zur Kasse</button></div>` : '<p class="mut">Noch leer.</p>'}</aside></div>`;
+}
+/* Artikel-Fenster */
+let psBack = null;
+function psOpen(id) {
+  const it = itBy(id); if (!it) return; const K = vKeys(it), free = K.filter(k => maxQ(id, k) - inCart(id, k) > 0); S.ps = { id, v: K.length === 1 ? K[0] : free.length === 1 ? free[0] : '', q: 1, n: 0 }; psBack = document.activeElement;
+  $('ps').hidden = false; $('psc').innerHTML = ''; psDraw(); const x = $('psc').querySelector('.psx'); if (x) x.focus({ preventScroll: true });
+  if (it.imgs && !S.imgs[id]) F.getDoc(F.doc(db, 'shopImg', id)).then(s => { S.imgs[id] = (s.exists() && s.data().l) || []; psDraw(); }).catch(e => console.warn('Bilder', e));
+}
+function psClose() { if (!S.ps) return; S.ps = null; $('ps').hidden = true; try { if (psBack && psBack.isConnected) psBack.focus({ preventScroll: true }); } catch (e) {} }
+function psDraw() {
+  const p = S.ps; if (!p) return; const it = itBy(p.id); if (!it || (it.on === false && !isAdm())) return psClose();
+  const big = S.imgs[p.id] || [], G = big.length ? big : it.img ? [it.img] : [], vars = it.vars || [], has = p.v ? inCart(p.id, p.v) : 0, left = p.v ? maxQ(p.id, p.v) - has : 50, zu = shopZu(), cl = closedIt(it), out = isOut(it);
+  p.q = Math.max(1, Math.min(p.q, Math.max(1, left))); const st = p.v ? stockOf(p.id, p.v) : null, dis = zu || cl || out || (p.v && left < 1) || it.on === false;
+  const btn = it.on === false ? 'Nicht sichtbar' : zu ? 'Shop geschlossen' : cl ? 'Bestellschluss vorbei' : out ? 'Ausverkauft' : !p.v ? (it.vl || 'Auswahl') + ' wählen' : left < 1 ? (st === 0 ? 'Ausverkauft' : 'Alles im Warenkorb') : 'In den Warenkorb · ' + eur(vPrice(it, p.v) * p.q);
+  const html = `<button type="button" class="psx" data-a="psx" aria-label="Schließen">✕</button><div class="pss"><div class="gal" id="gal">${G.map((g, i) => `<span><img src="${esc(g)}" alt="${esc(it.name)}${G.length > 1 ? ', Bild ' + (i + 1) : ''}"></span>`).join('') || `<span>${svg(ICON.shirt, 96)}</span>`}</div>${G.length > 1 ? `<div class="gth">${G.map((g, i) => `<button type="button" class="${p.n === i ? 'on' : ''}" data-a="gal" data-n="${i}" aria-label="Bild ${i + 1}"><img src="${esc(g)}" alt=""></button>`).join('')}</div>` : ''}
+    <div class="psb"><h2 id="psT">${esc(it.name)}</h2><div class="big">${p.v ? eur(vPrice(it, p.v)) : priceTx(it)}</div>${it.desc ? `<p>${esc(it.desc)}</p>` : ''}
+    ${vars.length ? `<div class="lbl2">${esc(it.vl || 'Auswahl')}</div><div class="vs" role="group" aria-label="${esc(it.vl || 'Auswahl')}">${vars.map(v => { const n = stockOf(p.id, v.k), no = n === 0; return `<button type="button" class="vb${p.v === v.k ? ' on' : ''}${no ? ' no' : ''}" data-a="var" data-k="${esc(v.k)}" aria-pressed="${p.v === v.k}" ${no ? 'disabled' : ''}><span>${esc(v.n)}</span>${no ? '<small>ausverkauft</small>' : typeof v.p === 'number' && v.p !== it.price ? '<small>' + eur(v.p) + '</small>' : ''}</button>`; }).join('')}</div>` : ''}
+    <p class="mut" style="margin:12px 0 0;font-size:.9rem">${it.until && !cl ? 'Bestellbar bis ' + dt(it.until) + '. ' : ''}${out || cl ? '' : p.v ? (st == null ? 'Wird auf Bestellung besorgt.' : st <= 5 ? 'Nur noch ' + st + ' da.' : 'Auf Lager.') : ''}${has ? ' ' + has + '× schon im Warenkorb.' : ''}</p></div></div>
+    <div class="psf"><span class="stp"><button type="button" data-a="qm" aria-label="Weniger" ${p.q <= 1 ? 'disabled' : ''}>−</button><b aria-live="polite">${p.q}</b><button type="button" data-a="qp" aria-label="Mehr" ${p.q >= left ? 'disabled' : ''}>+</button></span><button type="button" class="btn" data-a="add" ${dis ? 'disabled' : ''}>${esc(btn)}</button></div>`;
+  if (p.h === html) return; p.h = html; if (window.wexPatch) wexPatch($('psc'), html); else $('psc').innerHTML = html;
+  const g = $('gal'); if (g && !g.onscroll) g.onscroll = () => { const n = Math.round(g.scrollLeft / (g.clientWidth || 1)); if (S.ps && n !== S.ps.n) { S.ps.n = n; psDraw(); } };
+}
+addEventListener('keydown', e => { if (e.key === 'Escape' && S.ps && $('modal').hidden) psClose(); });
+
+/* ---------- Warenkorb und Bestellen ---------- */
+const payOpts = () => (S.cfg.iban ? [['bank', 'Überweisung', 'Die Bankdaten mit QR-Code siehst du nach dem Bestellen.']] : []).concat(S.cfg.cash !== false || !S.cfg.iban ? [['bar', 'Bar bei Abholung', 'Du bezahlst, wenn du deine Sachen abholst.']] : []);
+function viewCart(err) {
+  const R = cartRows(), P = S.cfg.places || [], O = payOpts(), sum = cartSum(R), bad = R.some(r => r.bad), dis = S.busy ? 'disabled' : '';
+  if (!R.length) return `<div class="view cartv">${err}<h2>Warenkorb</h2><div class="card empty">Dein Warenkorb ist leer.<div class="btns"><button type="button" class="btn" data-a="nav" data-v="shop">Zum Shop</button></div></div></div>`;
+  if (P.length === 1) cart.place = P[0].id; else if (!P.some(p => p.id === cart.place)) cart.place = ''; if (!O.some(o => o[0] === cart.pay)) cart.pay = O.length === 1 ? O[0][0] : '';
+  return `<div class="view cartv">${err}<h2>Warenkorb</h2>${zuBox()}<div class="card">${R.map((r, i) => `<div class="cl" data-row="${esc(r.x.id + '|' + r.x.v)}">${thumb(r.x.id)}<div class="cm"><div class="ch1"><b>${esc(r.name)}</b><b>${eur(r.p * r.x.q)}</b></div>${r.vn ? `<small>${esc((r.it.vl || 'Auswahl') + ': ' + r.vn)}</small>` : ''}${r.bad ? `<small class="warn">${esc(r.bad)}</small>` : ''}<div class="cr"><span class="stp"><button type="button" data-a="cm" data-i="${i}" aria-label="Weniger" ${r.x.q <= 1 ? 'disabled' : ''}>−</button><b>${r.x.q}</b><button type="button" data-a="cp" data-i="${i}" aria-label="Mehr" ${r.x.q >= r.max ? 'disabled' : ''}>+</button></span><button type="button" class="lnk" data-a="cd" data-i="${i}" aria-label="${esc(r.name)} entfernen">Entfernen</button></div></div></div>`).join('')}</div>
+    <div class="card" id="kasse"><h3>Abholen</h3>${P.length ? P.map(p => `<label class="opt"><input type="radio" name="place" value="${esc(p.id)}" ${cart.place === p.id ? 'checked' : ''}><span>${esc(p.n)}${p.w ? `<small>${esc(p.w)}</small>` : ''}</span></label>`).join('') : '<p class="mut" style="margin:4px 0 0">Wo und wann du abholen kannst, sagt dir der Shop-Admin.</p>'}
+      ${sum > 0 ? `<h3 style="margin-top:16px">Bezahlen</h3>${O.map(o => `<label class="opt"><input type="radio" name="pay" value="${o[0]}" ${cart.pay === o[0] ? 'checked' : ''}><span>${o[1]}<small>${o[2]}</small></span></label>`).join('')}` : ''}
+      <label for="cNote">Anmerkung (freiwillig)</label><textarea id="cNote" maxlength="300" rows="2">${esc(cart.note)}</textarea>
+      <div class="sum t"><span>Summe</span><span>${eur(sum)}</span></div><div class="btns"><button type="button" class="btn" data-a="order" ${dis || (bad || shopZu() ? 'disabled' : '')}>${sum > 0 ? 'Zahlungspflichtig bestellen' : 'Bestellen'}</button></div>
+      <p class="mut" style="font-size:.86rem;margin:10px 0 0">Du kannst selbst stornieren, bis der Shop-Admin deine Bestellung bestätigt.</p></div></div>`;
+}
+async function placeOrder() {
+  const R = cartRows(), sum = cartSum(R), P = S.cfg.places || [];
+  if (P.length && !cart.place) { toast('Bitte wähle, wo du abholst.', true); return; } if (sum > 0 && !cart.pay) { toast('Bitte wähle, wie du bezahlst.', true); return; }
+  if (navigator.onLine === false) { toast('Zum Bestellen brauchst du Internet. Dein Warenkorb bleibt gespeichert.', true); return; }
+  if (S.busy) return; S.busy = true; render(); if (!cart.key) { cart.key = rid(); cartSave(true); }
+  const box = window.wexWaitBox ? wexWaitBox('box', 'Bestellung wird gesendet …') : null;
+  try {
+    const r = await api('order', { items: cart.l, place: cart.place, pay: cart.pay || 'bar', note: cart.note, expect: sum, key: cart.key });
+    cart = { l: [], place: cart.place, pay: cart.pay, note: '', key: '' }; cartSave(); S.busy = false; if (box) await box.done(); go('orders', { ord: r.nr, fresh: r.nr }); if (window.confetti) confetti(); hap([20, 40, 20]);
+  } catch (e) { S.busy = false; if (box) await box.done(); toast(errMsg(e), true); render(); }
+}
+
+/* ---------- Meine Bestellungen ---------- */
+const duePill = o => { const n = openOf(o); return n > 0 ? `<span class="pill due">${eur(n)} offen</span>` : n < 0 ? `<span class="pill due">${eur(-n)} Rückzahlung</span>` : o.st !== 'x' && o.sum > 0 ? '<span class="pill paid">bezahlt</span>' : ''; };
+const oRow = (o, on, a, nm) => `<button type="button" class="card ob${on ? ' on' : ''}" data-a="${a}" data-id="${esc(o.id)}">${thumb((o.items[0] || {}).id)}<span class="cm"><b>${nm ? esc(o.name) : esc(o.nr)}</b><small>${nm ? esc(o.nr) + ' · ' : ''}${dayT(o.t)} · ${cntOf(o)} · ${eur(o.sum)}</small><span style="display:flex;gap:6px;flex-wrap:wrap;margin-top:5px"><span class="pill ${o.st}">${STN[o.st]}</span>${duePill(o)}${o.told && openOf(o) > 0 ? '<span class="pill">Überweisung gemeldet</span>' : ''}</span></span></button>`;
+function viewOrders(err) {
+  const L = S.orders, o = L.find(x => x.id === S.ord);
+  if (!L.length && !S.ord) return `<div class="view">${err}<h2>Meine Bestellungen</h2><div class="card empty">Du hast noch nichts bestellt.<div class="btns"><button type="button" class="btn" data-a="nav" data-v="shop">Zum Shop</button></div></div></div>`;
+  return `<div class="view split${S.ord ? ' has' : ''}">${err}<div class="sl"><h2>Meine Bestellungen</h2>${L.map(x => oRow(x, x.id === S.ord, 'ord')).join('')}</div><div class="sd">${S.ord ? (o ? orderView(o) : SK) : ''}</div></div>`;
+}
+const itemsHtml = o => o.items.map(x => `<div class="cl">${thumb(x.id, 's')}<div class="cm"><b>${x.q}× ${esc(x.name)}</b>${x.vn ? `<small>${esc(x.vn)}</small>` : ''}</div><b>${eur(x.p * x.q)}</b></div>`).join('');
+const tlHtml = o => o.st === 'x' ? `<div class="note"><b>Storniert</b> am ${dayT(o.xt || o.t)}${o.xr ? ': ' + esc(o.xr) : ''}</div>` : `<ol class="tl">${FLOW.map((s, i) => `<li class="${i <= FLOW.indexOf(o.st) ? 'on' : ''}">${STN[s]}</li>`).join('')}</ol>`;
+const sumHtml = o => { const n = openOf(o); return `<div class="sum t"><span>Summe</span><span>${eur(o.sum)}</span></div>${o.paid ? `<div class="sum"><span>Bezahlt</span><span>${eur(o.paid)}</span></div>` : ''}${o.st !== 'x' && n > 0 && o.paid ? `<div class="sum"><b>Noch offen</b><b>${eur(n)}</b></div>` : ''}${n < 0 ? `<div class="sum"><b>Rückzahlung an ${S.view === 'adm' ? 'das Mitglied' : 'dich'}</b><b>${eur(-n)}</b></div>` : ''}`; };
+function bankBox(o) {
+  const c = S.cfg, row = (k, v, cp) => v ? `<div class="pbx-r"><span><small>${k}</small><b>${esc(v)}</b></span>${cp ? `<button type="button" data-a="copy" data-t="${esc(cp)}" data-k="${k}" aria-label="${k} kopieren">${svg(ICON.copy, 20)}</button>` : ''}</div>` : '';
+  const iban = String(c.iban || '').replace(/\s+/g, '');
+  return `<div class="pbx">${row('Empfänger', c.name, c.name)}${row('IBAN', iban.replace(/(.{4})/g, '$1 ').trim(), iban)}${row('BIC', c.bic)}${row('Bank', c.bank)}${row('Betrag', eur(openOf(o)), openOf(o).toFixed(2).replace('.', ','))}${row('Verwendungszweck', zweck(o), zweck(o))}</div>${c.name ? `<details data-qr="${esc(o.id)}"><summary>QR-Code zum Überweisen</summary><div class="qrb"><p>Wird erstellt …</p></div></details>` : ''}`;
+}
+function payHtml(o) {
+  const n = openOf(o); if (o.st === 'x' || n <= 0) return ''; const bank = !!S.cfg.iban, first = o.pay === 'bank' && bank;
+  return `<div class="card"><h3>${first ? 'Bitte überweisen' : 'Bezahlen'}: ${eur(n)}</h3>${first ? bankBox(o) : `<p class="mut" style="margin:4px 0 0">${o.pay === 'bank' ? 'Die Bankverbindung fehlt gerade. Frag bitte den Shop-Admin.' : 'Bar bei der Abholung.'}</p>${bank ? `<details><summary>Lieber überweisen?</summary>${bankBox(o)}</details>` : ''}`}
+    ${bank ? (o.told ? `<div class="note ok">Du hast die Überweisung am ${dayT(o.told.t)} gemeldet. Sobald sie da ist, wird sie gebucht.</div><div class="btns"><button type="button" class="btn sec sm" data-a="told" data-on="0" data-id="${esc(o.id)}">Doch noch nicht überwiesen</button></div>` : `<div class="btns"><button type="button" class="btn ${first ? '' : 'sec'}" data-a="told" data-on="1" data-id="${esc(o.id)}" ${S.busy ? 'disabled' : ''}>Ich habe überwiesen</button></div>`) : ''}</div>`;
+}
+const pick = o => o.st === 'x' || o.st === 'done' ? '' : `<div class="note${o.st === 'ready' ? ' ok' : ''}"><b>${o.st === 'ready' ? 'Jetzt abholen' : 'Abholen'}:</b> ${esc((o.st === 'ready' && o.rdy) || o.place || 'Ort und Zeit sagt dir der Shop-Admin.')}</div>`;
+const payRows = (P, adm) => P.length ? `<ul class="hist">${P.slice().sort((a, b) => b.t - a.t).map(p => `<li class="pr-${esc(p.id)}"${p.void ? ' style="opacity:.65"' : ''}><div class="row"><span>${p.void ? '<s>' : ''}${p.amt < 0 ? 'Rückzahlung ' : ''}<b>${eur(Math.abs(p.amt))}</b> · ${p.how === 'bank' ? 'Überweisung' : 'bar'} am ${dayT(p.t)}${p.void ? '</s>' : ''}</span>${adm && !p.void ? `<button type="button" class="lnk" data-a="void" data-id="${esc(p.id)}">Stornieren</button>` : ''}</div>${p.c ? `<small>${esc(p.c)}</small>` : ''}<small>Gebucht von ${esc(p.byName)} am ${dayT(p.at)}</small>${p.void ? `<small>Storniert von ${esc(p.void.byName)} am ${dayT(p.void.t)}: ${esc(p.void.why)}</small>` : ''}</li>`).join('')}</ul>` : '';
+const invBtns = (o, L) => L.filter(i => i.ord === o.nr).sort((a, b) => a.seq - b.seq).map(i => `<button type="button" class="btn sec" data-a="pdf" data-id="${esc(i.id)}">${i.kind === 'x' ? 'Stornorechnung' : 'Rechnung'} ${esc(i.nr)} (PDF)</button>`).join('');
+function orderView(o) {
+  const P = S.pays.filter(p => p.nr === o.nr), inv = invBtns(o, S.invs), again = o.items.some(x => { const i = itBy(x.id); return i && !closedIt(i) && !isOut(i); });
+  return `<button type="button" class="bk" data-a="ordX">‹ Alle Bestellungen</button>${S.fresh === o.id ? `<div class="card done">${CK}<h3>Danke für deine Bestellung!</h3><p class="mut" style="margin:4px 0 0">Der Shop-Admin prüft sie und meldet sich.</p></div>` : ''}
+    <div class="card"><small class="mut">Bestellnummer</small><div class="nr">${esc(o.nr)}</div><small class="mut">${dayH(o.t)}</small>${tlHtml(o)}${pick(o)}</div>
+    ${payHtml(o)}<div class="card"><h3 style="margin-bottom:10px">Bestellübersicht</h3>${itemsHtml(o)}${sumHtml(o)}${o.note ? `<p class="mut" style="margin:10px 0 0;white-space:pre-line">Anmerkung: ${esc(o.note)}</p>` : ''}<div class="btns">${inv}${again ? `<button type="button" class="btn sec" data-a="again" data-id="${esc(o.id)}">Nochmal bestellen</button>` : ''}${o.st === 'neu' ? `<button type="button" class="btn dng" data-a="cancel" data-id="${esc(o.id)}" ${S.busy ? 'disabled' : ''}>Bestellung stornieren</button>` : ''}</div></div>
+    ${P.length ? `<div class="card"><h3>Zahlungen</h3>${payRows(P)}</div>` : ''}`;
+}
+
+/* ---------- Rechnung als PDF ---------- */
+async function invoicePdf(i, o, P) {
+  await payLib(); const D = wexPay.pdf(), c = i.from || {}, R = 547, M = D.M, neg = i.kind === 'x' ? -1 : 1, sd = t => dayT(t);
+  const wrap = (s, sz, w) => { const out = []; String(s || '').split('\n').forEach(l => { let a = ''; l.split(' ').forEach(x => { if (a && D.tw(a + ' ' + x, sz) > w) { out.push(a); a = x; } else a = a ? a + ' ' + x : x; }); out.push(a); }); return out; };
+  D.text(M, c.name || '', 15, { bold: 1 }); D.text(R, i.kind === 'x' ? 'STORNORECHNUNG' : 'RECHNUNG', 17, { bold: 1, right: 1 }); const y0 = D.y; let y1 = y0;
+  String(c.addr || '').split('\n').filter(Boolean).forEach(l => { D.y -= 13; D.text(M, l, 9.5, { gray: .3 }); }); y1 = D.y; D.y = y0 - 15;
+  [['Nr. ' + i.nr], ['Datum: ' + sd(i.t)], ['Bestellung: ' + i.ord + ' vom ' + sd(i.ot)]].concat(i.kind === 'x' ? [['Zu Rechnung ' + i.ref]] : []).forEach(x => { D.text(R, x[0], 10, { right: 1 }); D.y -= 13; });
+  D.y = Math.min(D.y, y1) - 30; D.text(M, 'Rechnung an', 8.5, { gray: .45 }); D.y -= 15; D.text(M, i.name, 12, { bold: 1 }); D.y -= 30;
+  D.text(M, 'Artikel', 8.5, { gray: .45 }); D.text(390, 'Anz.', 8.5, { gray: .45, right: 1 }); D.text(468, 'Einzelpreis', 8.5, { gray: .45, right: 1 }); D.text(R, 'Summe', 8.5, { gray: .45, right: 1 }); D.y -= 5; D.line(M, R);
+  i.items.forEach(x => { const L = wrap(x.name + (x.vn ? ' (' + x.vn + ')' : ''), 10, 300); D.need(16 + 12 * L.length); D.y -= 15; D.text(390, String(x.q), 10, { right: 1 }); D.text(468, eur(x.p), 10, { right: 1 }); D.text(R, eur(neg * x.p * x.q), 10, { right: 1 }); L.forEach((l, k) => { if (k) D.y -= 12; D.text(M, l, 10); }); D.y -= 6; D.line(M, R, .3); });
+  D.need(150); D.y -= 20; D.text(468, i.kind === 'x' ? 'Gutschrift' : 'Rechnungsbetrag', 12, { bold: 1, right: 1 }); D.text(R, eur(i.sum), 12, { bold: 1, right: 1 });
+  if (i.tax) { D.y -= 24; wrap(i.tax, 9.5, R - M).forEach(l => { D.text(M, l, 9.5); D.y -= 12; }); }
+  if (i.kind !== 'x' && o) {
+    const L = P.filter(p => !p.void).sort((a, b) => a.t - b.t), open = o.st === 'x' ? 0 : openOf(o); D.y -= 22;
+    if (o.st === 'x') D.text(M, 'Diese Rechnung wurde storniert' + (o.invx ? ' (Stornorechnung ' + o.invx + ')' : '') + '.', 10.5, { bold: 1 });
+    else if (open <= 0) D.text(M, 'Bezahlt' + (L.length ? ' am ' + sd(L[L.length - 1].t) : '') + '. Vielen Dank!', 10.5, { bold: 1 });
+    else {
+      if (o.paid) { D.text(M, 'Bereits bezahlt: ' + eur(o.paid) + '. Noch offen: ' + eur(open), 10.5, { bold: 1 }); D.y -= 18; }
+      if (c.iban) { D.text(M, 'Bitte überweise ' + eur(open) + (i.due ? ' bis ' + dt(i.due) : '') + ' auf:', 10.5, { bold: 1 }); [['Empfänger', c.name], ['IBAN', wexPay.ibanFmt(c.iban)], ['BIC', c.bic], ['Bank', c.bank], ['Verwendungszweck', zweck(o)]].forEach(([k, v]) => { if (v) { D.y -= 15; D.text(M, k, 9.5, { gray: .4 }); D.text(M + 110, v, 10); } }); } else D.text(M, 'Bitte bezahle bei der Abholung.', 10.5, { bold: 1 });
+    }
+  }
+  if (i.note) { D.need(40); D.y -= 28; wrap(i.note, 9, R - M).forEach(l => { D.text(M, l, 9, { gray: .35 }); D.y -= 12; }); }
+  return D.build();
+}
+function download(name, blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000); }
+async function giveFile(name, blob) {
+  const f = new File([blob], name, { type: blob.type }); if (matchMedia('(pointer:coarse)').matches) try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; } } catch (e) { if (e && e.name === 'AbortError') return; console.warn('share', e); }
+  download(name, blob); toast('Datei gespeichert.');
+}
+async function pdfOpen(id) {
+  const adm = S.view === 'adm', i = (adm ? S.aInvs.concat(S.aMore.i || []) : S.invs).find(x => x.id === id); if (!i) return; const o = (adm ? aAll() : S.orders).find(x => x.nr === i.ord);
+  try { await giveFile((i.kind === 'x' ? 'Stornorechnung_' : 'Rechnung_') + i.nr + '.pdf', await invoicePdf(i, o, adm ? aPaysOf(i.ord) : S.pays.filter(p => p.nr === i.ord))); } catch (e) { console.error(e); toast('Fehler: Das PDF konnte nicht erstellt werden.', true); }
+}
+
+/* ---------- Verwaltung (Shop-Admin) ---------- */
+const AF = { todo: ['Zu tun', o => o.st === 'neu' || o.st === 'ok' || !!o.told], ready: ['Abholbereit', o => o.st === 'ready'], due: ['Geld offen', o => openOf(o) !== 0], all: ['Alle', () => true] };
+const aPaysOf = nr => S.aPays.concat(S.aMore.nr === nr ? S.aMore.p.filter(p => !S.aPays.some(x => x.id === p.id)) : []).filter(p => p.nr === nr);
+const YEARS = () => { const y = new Date().getFullYear(), L = []; for (let i = y; i >= 2026; i--) L.push(i); return L.length ? L : [y]; };
+const ySel = () => YEARS().length > 1 ? `<select id="ySel" aria-label="Jahr" style="width:auto">${YEARS().map(y => `<option ${y === S.year ? 'selected' : ''}>${y}</option>`).join('')}</select>` : '';
+function viewAdm(err) {
+  if (S.edit) return viewEdit(err);
+  const T = [['best', 'Bestellungen'], ['kasse', 'Kasse'], ['items', 'Artikel'], ['set', 'Einstellungen']];
+  const top = `<div class="seg" role="group" aria-label="Bereich" id="admTabs">${T.map(([k, l]) => `<button type="button" data-a="adm" data-t="${k}" class="${S.adm === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  return (S.adm === 'kasse' ? aKasse : S.adm === 'items' ? aItems : S.adm === 'set' ? aSet : aBest)(err, top);
+}
+function aBest(err, top) {
+  const A = aAll(), q = S.aq.trim().toLowerCase(), L = A.filter(q ? o => (o.nr + ' ' + o.name + ' ' + o.items.map(x => x.name).join(' ')).toLowerCase().includes(q) : AF[S.af][1]), o = A.find(x => x.id === S.aord);
+  return `<div class="view">${err}${top}<div class="split${S.aord ? ' has' : ''}"><div class="sl"><div class="sbar"><input id="aq" type="search" placeholder="Name oder Nummer" aria-label="Bestellungen suchen" value="${esc(S.aq)}" autocomplete="off">${ySel()}</div>
+    <div class="cats" role="group" aria-label="Filter">${Object.entries(AF).map(([k, [l, f]]) => `<button type="button" data-a="af" data-k="${k}" class="${!q && S.af === k ? 'on' : ''}">${l} (${A.filter(f).length})</button>`).join('')}</div>
+    ${A.some(x => x.st === 'neu' || x.st === 'ok') ? '<div class="btns" style="margin:0 0 12px"><button type="button" class="btn sec sm" data-a="pickL">Sammelliste: was muss besorgt werden?</button></div>' : ''}
+    ${L.map(x => oRow(x, x.id === S.aord, 'aord', true)).join('') || '<div class="card empty">Hier ist gerade nichts.</div>'}</div><div class="sd">${S.aord ? (o ? aOrder(o) : SK) : ''}</div></div></div>`;
+}
+function aOrder(o) {
+  const n = openOf(o), dis = S.busy ? 'disabled' : '', id = esc(o.id), inv = invBtns(o, S.aInvs.concat((S.aMore.i || []).filter(x => !S.aInvs.some(y => y.id === x.id)))), i = FLOW.indexOf(o.st), nx = { neu: ['ok', 'Bestätigen'], ok: ['ready', 'Ist abholbereit'], ready: ['done', 'Wurde abgeholt'] }[o.st], P = aPaysOf(o.nr);
+  return `<button type="button" class="bk" data-a="aordX">‹ Alle Bestellungen</button><div class="card"><div class="row"><div><small class="mut">${esc(o.nr)} · ${dayH(o.t)}</small><h3>${esc(o.name)}</h3></div>${duePill(o)}</div>${tlHtml(o)}
+    <div class="meta" style="margin-top:10px"><span>Abholen: ${esc(o.place || 'noch offen')}</span><span>Zahlung: ${o.pay === 'bank' ? 'Überweisung' : 'bar'}</span></div>${o.rdy && o.st !== 'neu' ? `<div class="meta"><span>Deine Nachricht: ${esc(o.rdy)}</span></div>` : ''}${o.note ? `<div class="note"><b>Anmerkung:</b> ${esc(o.note)}</div>` : ''}${o.told && n > 0 ? `<div class="note ok">Hat am ${dayT(o.told.t)} eine Überweisung gemeldet.</div>` : ''}
+    ${o.st === 'x' ? '' : `<div class="btns">${nx ? `<button type="button" class="btn" data-a="st" data-st="${nx[0]}" data-id="${id}" ${dis}>${nx[1]}</button>` : ''}${i > 0 ? `<button type="button" class="btn sec sm" data-a="st" data-st="${FLOW[i - 1]}" data-id="${id}" ${dis}>Zurück auf „${STN[FLOW[i - 1]]}“</button>` : ''}</div>`}</div>
+    <div class="card"><h3 style="margin-bottom:10px">Artikel</h3>${itemsHtml(o)}${sumHtml(o)}</div>
+    <div class="card"><h3>Kasse</h3>${payRows(P, true) || '<p class="mut" style="margin:4px 0 0">Noch keine Zahlung.</p>'}<div class="btns">${n > 0 ? `<button type="button" class="btn" data-a="pay" data-id="${id}" ${dis}>Zahlung buchen</button>` : ''}${(o.paid || 0) > 0 ? `<button type="button" class="btn sec sm" data-a="back" data-id="${id}" ${dis}>Rückzahlung buchen</button>` : ''}</div>
+    <h3 style="margin-top:16px">Rechnung</h3><div class="btns">${inv || (o.st === 'x' ? '<p class="mut" style="margin:0">Keine Rechnung.</p>' : `<button type="button" class="btn sec" data-a="inv" data-id="${id}" ${dis || (o.st === 'neu' ? 'disabled data-why="Bitte bestätige die Bestellung zuerst."' : '')}>Rechnung erstellen</button>`)}</div></div>
+    <div class="card"><h3>Interner Kommentar</h3><p class="mut" style="margin:2px 0 6px;font-size:.86rem">Sehen nur Shop-Admins und der Super-Admin.</p>${S.note && S.note.nr === o.id && S.note.x ? `<div class="note" style="white-space:pre-line">${esc(S.note.x)}<br><small class="mut">${esc(S.note.byName)}, ${dayT(S.note.t)}</small></div>` : ''}<div class="btns"><button type="button" class="btn sec sm" data-a="note" data-id="${id}">${S.note && S.note.nr === o.id && S.note.x ? 'Ändern' : 'Kommentar schreiben'}</button></div></div>
+    <div class="card"><details data-k="h${id}"><summary>Verlauf</summary><ul class="hist">${(o.h || []).slice().reverse().map(h => `<li>${STN[h.s]}${h.x ? ': ' + esc(h.x) : ''}<small>${esc(h.n)}, ${dayH(h.t)}</small></li>`).join('')}</ul></details>${o.st === 'x' ? '' : `<div class="btns"><button type="button" class="btn dng" data-a="aCancel" data-id="${id}" ${dis}>Bestellung stornieren</button></div>`}</div>`;
+}
+function noteOn(nr) {
+  stop('note'); S.note = null; if (!isAdm()) return; unsub.note = F.onSnapshot(F.doc(db, 'shopNotes', nr), s => { S.note = Object.assign({ nr }, s.exists() ? s.data() : {}); render(); }, e => console.warn('Kommentar', e));
+  const o = aAll().find(x => x.id === nr); S.aMore = {}; if ((o ? o.year : +nr.slice(2, 6)) !== S.year || !o) Promise.all([F.getDocs(C('shopPays', F.where('nr', '==', nr))), F.getDocs(C('shopInv', F.where('ord', '==', nr)))]).then(([p, i]) => { S.aMore = { nr, p: docs(p), i: docs(i) }; if (!o) F.getDoc(F.doc(db, 'shopOrders', nr)).then(s => { if (s.exists()) { S.aL.aX = [Object.assign({ id: nr }, s.data())]; } render(); }); render(); }).catch(e => console.warn('Zahlungen', e));
+}
+async function payDlg(o, back) {
+  const max = back ? o.paid : openOf(o), bank = o.pay === 'bank' || !!o.told;
+  const v = await dlg(back ? 'Rückzahlung buchen' : 'Zahlung buchen', o.name + ' · ' + o.nr + ' · ' + (back ? 'bezahlt ' : 'offen ') + eur(max), `<label for="pyA">Betrag</label><input id="pyA" name="amt" inputmode="decimal" autocomplete="off" value="${(back && openOf(o) < 0 ? -openOf(o) : max).toFixed(2).replace('.', ',')}"><div class="seg" style="margin:12px 0 0">${[['bar', 'Bar'], ['bank', 'Überweisung']].map(([k, l]) => `<label class="opt" style="flex:1;margin:0"><input type="radio" name="how" value="${k}" ${(k === 'bank') === bank ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div><label for="pyD">${back ? 'Zurückgezahlt am' : 'Eingegangen am'}</label><input id="pyD" name="d" type="date" max="${todayISO()}" value="${todayISO()}"><label for="pyC">Kommentar (sieht das Mitglied)</label><input id="pyC" name="c" maxlength="200" autocomplete="off">`, 'Buchen',
+    v => { const a = num(v.amt); return !(a > 0) ? 'Bitte einen Betrag eingeben.' : a > max + .001 ? 'Höchstens ' + eur(max) + ' möglich.' : !v.d || v.d > todayISO() ? 'Bitte das Datum prüfen.' : ''; });
+  if (!v) return; const key = rid(), t = v.d === todayISO() ? Date.now() : new Date(v.d + 'T12:00:00').getTime(); await run(() => api('pay', { nr: o.nr, amt: (back ? -1 : 1) * num(v.amt), how: v.how, t, c: v.c, key }), back ? 'Rückzahlung gebucht.' : 'Zahlung gebucht.');
+}
+async function setStatus(o, st) {
+  let txt = ''; if (st === 'ready' && FLOW.indexOf(o.st) < 2) { const v = await dlg('Abholbereit', o.name + ' bekommt eine Nachricht.', `<label for="rdT">Wo und wann?</label><textarea id="rdT" name="txt" maxlength="200" rows="3">${esc(o.place || '')}</textarea>`, 'Abholbereit melden'); if (!v) return; txt = v.txt; }
+  if (st === 'done' && openOf(o) > 0) { const a = await ask('Noch ' + eur(openOf(o)) + ' offen', 'Die Bestellung ist noch nicht ganz bezahlt. Trotzdem als abgeholt eintragen?\nWenn du gerade Geld bekommen hast, buche zuerst die Zahlung.', 'Trotzdem abgeholt'); if (!a) return; }
+  await run(() => api('status', { nr: o.nr, st, txt }), st === 'ok' ? 'Bestätigt.' : st === 'ready' ? 'Als abholbereit gemeldet.' : st === 'done' ? 'Als abgeholt eingetragen.' : 'Geändert.');
+}
+const pickRows = () => { const m = new Map(); aAll().filter(o => o.st === 'neu' || o.st === 'ok').forEach(o => o.items.forEach(x => { const k = x.name + '|' + x.vn, y = m.get(k) || { name: x.name, vn: x.vn, q: 0, st: x.st }; y.q += x.q; m.set(k, y); })); return [...m.values()].sort((a, b) => a.name.localeCompare(b.name, 'de') || a.vn.localeCompare(b.vn, 'de', { numeric: true })); };
+function pickDlg() {
+  const L = pickRows(); $('mT').textContent = 'Sammelliste'; $('mX').textContent = 'Alles aus neuen und bestätigten Bestellungen, das noch nicht abholbereit ist.';
+  $('mB').innerHTML = `<div class="dl"><ul class="hist">${L.map(x => `<li><div class="row"><span>${esc(x.name)}${x.vn ? ' <b>' + esc(x.vn) + '</b>' : ''}${x.st ? '<small>aus dem Lager</small>' : '<small>auf Bestellung</small>'}</span><b>${x.q}×</b></div></li>`).join('')}</ul><div class="btns"><button type="button" class="btn sec" id="acX">Schließen</button><button type="button" class="btn" id="pkC">Kopieren</button></div></div>`;
+  $('acX').onclick = () => { $('modal').hidden = true; }; $('pkC').onclick = () => copyT(L.map(x => x.q + '× ' + x.name + (x.vn ? ' ' + x.vn : '')).join('\n'), 'Liste'); $('modal').hidden = false;
+}
+const copyT = (t, k) => (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast(k + ' kopiert'), () => toast('Kopieren nicht möglich', true));
+/* Kasse */
+function aKasse(err, top) {
+  const A = aAll(), Y = A.filter(o => o.year === S.year), ok = Y.filter(o => o.st !== 'x'), sum = r2(ok.reduce((a, o) => a + o.sum, 0)), P = S.aPays.filter(p => !p.void), inn = r2(P.reduce((a, p) => a + p.amt, 0)), D = A.filter(o => openOf(o) > 0), B = A.filter(o => openOf(o) < 0), off = r2(D.reduce((a, o) => a + openOf(o), 0)), back = r2(-B.reduce((a, o) => a + openOf(o), 0));
+  const top5 = {}; ok.forEach(o => o.items.forEach(x => { const t = top5[x.name] = top5[x.name] || { q: 0, s: 0 }; t.q += x.q; t.s += x.q * x.p; })); const T = Object.entries(top5).sort((a, b) => b[1].s - a[1].s).slice(0, 8);
+  const oL = L => `<ul class="hist">${L.map(o => `<li><button type="button" class="ob" style="border:0;background:transparent;padding:0" data-a="aord" data-id="${esc(o.id)}"><span class="cm"><b>${esc(o.name)}</b><small>${esc(o.nr)} · ${STN[o.st]}${o.told ? ' · Überweisung gemeldet' : ''}</small></span><b>${eur(Math.abs(openOf(o)))}</b></button></li>`).join('')}</ul>`;
+  return `<div class="view">${err}${top}<div class="row" style="margin-bottom:10px"><h2>Shop-Kasse ${S.year}</h2>${ySel()}</div><div class="ks"><div class="kk"><b>${eur(sum)}</b><small>bestellt (${ok.length})</small></div><div class="kk"><b>${eur(inn)}</b><small>eingenommen</small></div><div class="kk"><b>${eur(off)}</b><small>noch offen</small></div><div class="kk"><b>${eur(back)}</b><small>zurückzuzahlen</small></div></div>
+    <div class="two"><div>${B.length ? `<div class="card"><h3>Rückzahlungen nötig</h3>${oL(B)}</div>` : ''}<div class="card"><h3>Noch offen</h3>${D.length ? oL(D) : '<p class="mut" style="margin:4px 0 0">Alles bezahlt.</p>'}</div>${T.length ? `<div class="card"><h3>Meistverkauft</h3><ul class="hist">${T.map(([n, t]) => `<li><div class="row"><span>${esc(n)}</span><span>${t.q}× · ${eur(t.s)}</span></div></li>`).join('')}</ul></div>` : ''}</div>
+    <div><div class="card"><h3>Zahlungen</h3>${S.aPays.length ? `<ul class="hist">${S.aPays.slice().sort((a, b) => b.t - a.t).slice(0, 60).map(p => `<li${p.void ? ' style="opacity:.6"' : ''}><div class="row"><span>${p.void ? '<s>' : ''}${esc(p.name)}${p.void ? '</s> storniert' : ''}<small>${dayT(p.t)} · ${p.how === 'bank' ? 'Überweisung' : 'bar'} · ${esc(p.nr)}</small></span><b>${eur(p.amt)}</b></div></li>`).join('')}</ul>${S.aPays.length > 60 ? '<p class="mut">Die letzten 60. Alle stehen in der Datei.</p>' : ''}` : '<p class="mut" style="margin:4px 0 0">Noch keine.</p>'}</div>
+    ${S.aInvs.length ? `<div class="card"><details data-k="ri"><summary>Rechnungen (${S.aInvs.length})</summary><ul class="hist">${S.aInvs.slice().sort((a, b) => b.seq - a.seq).map(i => `<li><button type="button" class="ob" style="border:0;background:transparent;padding:0" data-a="pdf" data-id="${esc(i.id)}"><span class="cm"><b>${esc(i.nr)}${i.kind === 'x' ? ' (Storno)' : ''}</b><small>${esc(i.name)} · ${dayT(i.t)}</small></span><b>${eur(i.sum)}</b></button></li>`).join('')}</ul></details></div>` : ''}<div class="btns"><button type="button" class="btn sec" data-a="csvP">Zahlungen als Tabelle</button><button type="button" class="btn sec" data-a="csvO">Bestellungen als Tabelle</button></div></div></div></div>`;
+}
+const csv = (name, R) => giveFile(name, new Blob(['\ufeff' + R.map(r => r.map(x => { x = typeof x === 'number' ? x.toFixed(2).replace('.', ',') : String(x == null ? '' : x); if (/^[=+@\t\r]|^-(?![\d,]+$)/.test(x)) x = "'" + x; return /[";\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+/* Artikel */
+function aItems(err, top) {
+  return `<div class="view">${err}${top}<div class="btns" style="margin:0 0 12px"><button type="button" class="btn newfab" data-a="new">+ Neuer Artikel</button></div>${S.items.map((it, i) => { const K = vKeys(it), L = K.map(k => stockOf(it.id, k)); return `<div class="card ai" data-item="${esc(it.id)}">${thumb(it.id)}<div class="cm"><b>${esc(it.name)}</b><small>${priceTx(it)}${it.cat ? ' · ' + esc(it.cat) : ''}${it.on === false ? ' · <b style="display:inline;color:var(--pen)">nicht sichtbar</b>' : ''}</small><small>${L.every(n => n == null) ? 'Auf Bestellung' : 'Bestand: ' + K.map((k, j) => (vOf(it, k) ? esc(vOf(it, k).n) + ' ' : '') + (L[j] == null ? '∞' : L[j])).join(', ')}</small></div><div class="aib"><button type="button" data-a="up" data-id="${esc(it.id)}" aria-label="${esc(it.name)} nach oben" ${i ? '' : 'disabled'}>↑</button><button type="button" class="btn sec sm" style="width:auto" data-a="edit" data-id="${esc(it.id)}">Ändern</button></div></div>`; }).join('') || '<div class="card empty">Noch keine Artikel. Leg den ersten an.</div>'}</div>`;
+}
+async function editOpen(id) {
+  const it = id && itBy(id); let l = []; if (it && it.imgs) { try { const s = await F.getDoc(F.doc(db, 'shopImg', id)); l = (s.exists() && s.data().l) || []; } catch (e) { toast('Die Bilder konnten nicht geladen werden. Bitte versuche es noch einmal.', true); return; } }
+  const st = (it && S.stock[id]) || {}, n = k => typeof st[k] === 'number' ? String(st[k]) : ''; const pf = x => typeof x === 'number' ? x.toFixed(2).replace('.', ',') : '';
+  S.edit = { id: it ? id : '', name: it ? it.name : '', cat: it ? it.cat || '' : '', price: it ? pf(it.price) : '', desc: it ? it.desc || '' : '', vl: it ? it.vl || '' : '', vars: it ? (it.vars || []).map(v => ({ k: v.k, n: v.n, p: pf(v.p), s: n(v.k) })) : [], s: n('_'), until: it ? it.until || '' : '', on: !it || it.on !== false, l, was: st };
+  S.view = 'adm'; S.adm = 'items'; render(true); scrollTo({ top: 0 });
+}
+function viewEdit() {
+  const e = S.edit, cats = [...new Set(S.items.map(i => i.cat).filter(Boolean).concat(['Kleidung', 'Pins', 'Merch']))];
+  return `<div class="view"><button type="button" class="bk" data-a="editX">‹ Zurück ohne Speichern</button><h2>${e.id ? 'Artikel ändern' : 'Neuer Artikel'}</h2><form id="itF" novalidate><div class="two"><div class="card">
+    <label for="iN" style="margin-top:0">Name</label><input id="iN" name="name" maxlength="80" value="${esc(e.name)}" autocomplete="off">
+    <div class="grid2"><div><label for="iP">Preis in €</label><input id="iP" name="price" inputmode="decimal" value="${esc(e.price)}" autocomplete="off"></div><div><label for="iC">Kategorie</label><input id="iC" name="cat" maxlength="30" list="iCL" value="${esc(e.cat)}" autocomplete="off"><datalist id="iCL">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist></div></div>
+    <label for="iD">Beschreibung</label><textarea id="iD" name="desc" maxlength="1500" rows="4">${esc(e.desc)}</textarea>
+    <div class="lbl2">Bilder (bis zu 5)</div><div class="ims">${e.l.map((g, i) => `<span class="im"><img src="${esc(g)}" alt="Bild ${i + 1}">${i ? '' : '<i>Titelbild</i>'}<button type="button" data-a="imD" data-i="${i}" aria-label="Bild ${i + 1} entfernen">✕</button></span>`).join('')}${e.l.length < 5 ? '<button type="button" class="im add" data-a="imA" aria-label="Bild hinzufügen">+</button>' : ''}</div></div>
+    <div class="card"><h3>Größen oder andere Auswahl</h3><p class="mut" style="margin:4px 0 0;font-size:.88rem">Zum Beispiel S, M, L. Preis nur eintragen, wenn er abweicht. Bestand leer lassen = wird auf Bestellung besorgt, kein Limit.</p>
+    ${e.vars.length ? `<label for="iV">Bezeichnung</label><input id="iV" name="vl" maxlength="30" placeholder="Größe" value="${esc(e.vl)}" autocomplete="off"><div class="vr hd"><span>Auswahl</span><span>Preis</span><span>Bestand</span><span></span></div>${e.vars.map((v, i) => `<div class="vr" data-vr="${i}"><input name="vn${i}" aria-label="Auswahl ${i + 1}" maxlength="30" value="${esc(v.n)}" autocomplete="off"><input name="vp${i}" aria-label="Preis ${i + 1}" inputmode="decimal" placeholder="normal" value="${esc(v.p)}" autocomplete="off"><input name="vs${i}" aria-label="Bestand ${i + 1}" inputmode="numeric" placeholder="∞" value="${esc(v.s)}" autocomplete="off"><button type="button" data-a="vrD" data-i="${i}" aria-label="Auswahl ${i + 1} entfernen">✕</button></div>`).join('')}` : `<label for="iS">Bestand (leer = auf Bestellung)</label><input id="iS" name="s" inputmode="numeric" value="${esc(e.s)}" autocomplete="off">`}
+    <div class="btns"><button type="button" class="btn sec sm" data-a="vrA">+ Auswahl</button>${e.vars.length ? '' : '<button type="button" class="btn sec sm" data-a="vrG">Größen S bis XXL</button>'}</div>
+    <label for="iU">Bestellschluss (freiwillig)</label><input id="iU" name="until" type="date" value="${esc(e.until)}">
+    <label class="vrow"><input type="checkbox" class="wsw" name="on" ${e.on ? 'checked' : ''}><span><b>Im Shop zeigen</b><small>Aus: nur Shop-Admins sehen den Artikel.</small></span></label></div></div>
+    <div class="btns"><button class="btn" type="submit">Speichern</button>${e.id ? '<button type="button" class="btn dng" data-a="itDel">Löschen</button>' : ''}</div></form></div>`;
+}
+function edRead() { const f = $('itF'), e = S.edit; if (!f || !e) return; const g = n => f.elements[n] ? f.elements[n].value.trim() : ''; ['name', 'price', 'cat', 'desc', 'until'].forEach(k => { e[k] = g(k); }); if (f.elements.vl) e.vl = g('vl'); if (f.elements.s) e.s = g('s'); e.on = f.elements.on.checked; e.vars.forEach((v, i) => { v.n = g('vn' + i); v.p = g('vp' + i); v.s = g('vs' + i); }); }
+// Bild verkleinern: immer JPEG mit weißem Grund (Safari kann kein WebP erzeugen)
+async function shrink(src, max, lim) {
+  const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(userErr('Das Bild kann nicht gelesen werden.')); i.src = src; });
+  for (let m = max, q = .82, n = 0; n < 9; n++) { const s = Math.min(1, m / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.naturalWidth * s)); c.height = Math.max(1, Math.round(im.naturalHeight * s)); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); const u = c.toDataURL('image/jpeg', q); if (u.length <= lim) return u; if (q > .6) q -= .1; else { m *= .8; q = .72; } }
+  throw userErr('Das Bild ist zu groß.');
+}
+async function imgAdd(files) {
+  edRead(); for (const f of files.slice(0, 5 - S.edit.l.length)) { const u = URL.createObjectURL(f); try { S.edit.l.push(await shrink(u, 1100, 180000)); } catch (e) { toast(errMsg(e), true); } finally { URL.revokeObjectURL(u); } } render(true);
+}
+async function itemSave() {
+  edRead(); const e = S.edit, bad = m => { toast(m, true); }; if (!e.name) return bad('Bitte einen Namen eingeben.'); const price = num(e.price); if (!(price >= 0 && price <= 5000)) return bad('Bitte einen gültigen Preis eingeben.');
+  const V = e.vars.filter(v => v.n), st = {}, sn = s => { if (s === '') return null; const n = +s; return Number.isInteger(n) && n >= 0 && n <= 100000 ? n : NaN; }; if (new Set(V.map(v => v.n.toLowerCase())).size !== V.length) return bad('Bitte jede Auswahl nur einmal eintragen.');
+  const vars = []; for (const v of V) { const p = num(v.p), s = sn(v.s); if (p !== null && !(p >= 0 && p <= 5000)) return bad('Bitte den Preis bei „' + v.n + '“ prüfen.'); if (Number.isNaN(s)) return bad('Bitte den Bestand bei „' + v.n + '“ prüfen.'); st[v.k] = s; vars.push(Object.assign({ k: v.k, n: v.n }, p === null ? {} : { p })); } if (!V.length) { const s = sn(e.s); if (Number.isNaN(s)) return bad('Bitte den Bestand prüfen.'); st._ = s; }
+  const btn = $('itF').querySelector('[type=submit]'); btn.disabled = true;
+  const ok = await run(async () => {
+    const id = e.id || F.doc(F.collection(db, 'shopItems')).id, old = itBy(id), img = e.l.length ? await shrink(e.l[0], 480, 60000) : '';
+    const b = F.writeBatch(db); b.set(F.doc(db, 'shopItems', id), { name: e.name, desc: e.desc, cat: e.cat, price, vl: vars.length ? e.vl || 'Größe' : '', vars, img, imgs: e.l.length, on: e.on, until: e.until, sort: old ? old.sort || 0 : Math.max(0, ...S.items.map(i => i.sort || 0)) + 1, t: Date.now(), by: S.user.uid });
+    b.set(F.doc(db, 'shopImg', id), { l: e.l });
+    // Bestand: nur schreiben, was hier geändert wurde. Sonst ginge eine Bestellung verloren, die gerade dazwischenkam
+    const ch = {}; Object.keys(st).forEach(k => { const w = typeof e.was[k] === 'number' ? e.was[k] : null; if (st[k] !== w) ch[k] = st[k] === null ? F.deleteField() : st[k]; }); Object.keys(e.was).forEach(k => { if (!(k in st)) ch[k] = F.deleteField(); });
+    if (Object.keys(ch).length) b.set(F.doc(db, 'shopStock', id), { s: ch }, { merge: true }); await b.commit(); delete S.imgs[id];
+  }, 'Artikel gespeichert.');
+  if (ok) { S.edit = null; render(true); scrollTo({ top: 0 }); }
+}
+/* Einstellungen */
+const cfDraft = () => S.cf = S.cf || Object.assign({ open: true, closed: '', info: '', cash: true, name: '', addr: '', iban: '', bic: '', bank: '', days: 14, tax: '', note: '' }, S.cfg, { places: (S.cfg.places || []).map(p => Object.assign({}, p)) });
+function aSet(err, top) {
+  const c = cfDraft(), f = (k, l, o = {}) => `<label for="c_${k}">${l}</label>${o.area ? `<textarea id="c_${k}" name="${k}" maxlength="${o.max}" rows="${o.area}" placeholder="${esc(o.ph || '')}">${esc(c[k])}</textarea>` : `<input id="c_${k}" name="${k}" maxlength="${o.max || 80}" value="${esc(c[k])}" placeholder="${esc(o.ph || '')}" autocomplete="off" ${o.x || ''}>`}`;
+  const U = (S.users || []).filter(u => u.shop === true && !S.admins.includes(u.id) && !u.deleted && !u.blocked && !u.pending).sort((a, b) => String(a.name).localeCompare(String(b.name), 'de'));
+  return `<div class="view">${err}${top}<form id="cfF" novalidate><div class="two"><div><div class="card"><h3>Shop</h3><label class="vrow"><input type="checkbox" class="wsw" name="open" ${c.open !== false ? 'checked' : ''}><span><b>Shop ist geöffnet</b><small>Aus: Mitglieder sehen die Artikel, können aber nichts bestellen.</small></span></label>${f('closed', 'Hinweis, wenn geschlossen', { max: 200, ph: 'Zum Beispiel: Ab September geht es weiter.' })}${f('info', 'Hinweis oben im Shop', { max: 400, area: 2 })}</div>
+    <div class="card"><h3>Abholen</h3><p class="mut" style="margin:4px 0 0;font-size:.88rem">Orte mit Termin. Beim Bestellen wählt man einen aus.</p>${c.places.map((p, i) => `<div class="vr p2" data-pl="${i}"><input name="pn${i}" aria-label="Ort ${i + 1}" maxlength="80" placeholder="Ort" value="${esc(p.n)}" autocomplete="off"><input name="pw${i}" aria-label="Wann, Ort ${i + 1}" maxlength="100" placeholder="Wann? (freiwillig)" value="${esc(p.w || '')}" autocomplete="off"><button type="button" data-a="plD" data-i="${i}" aria-label="Ort ${i + 1} entfernen">✕</button></div>`).join('')}<div class="btns"><button type="button" class="btn sec sm" data-a="plA">+ Abholort</button></div></div></div>
+    <div><div class="card"><h3>Bezahlen</h3><label class="vrow"><input type="checkbox" class="wsw" name="cash" ${c.cash !== false ? 'checked' : ''}><span><b>Bar bei Abholung</b><small>Ohne IBAN geht immer nur bar.</small></span></label>${f('iban', 'IBAN für Überweisungen', { max: 40, ph: 'Leer = keine Überweisung' })}<div class="grid2"><div>${f('bic', 'BIC', { max: 15 })}</div><div>${f('bank', 'Bank', { max: 60 })}</div></div>${f('days', 'Zahlbar innerhalb von Tagen (0 = ohne)', { max: 2, x: 'inputmode="numeric"' })}</div>
+    <div class="card"><h3>Rechnung</h3>${f('name', 'Name des Vereins (auch Empfänger der Überweisung)', { max: 80 })}${f('addr', 'Anschrift', { max: 300, area: 3, ph: 'Straße\nPLZ Ort' })}${f('tax', 'Hinweis zur Steuer', { max: 400, area: 2, ph: 'Leer = auf der Rechnung steht nichts zur Steuer' })}<p class="mut" style="font-size:.86rem;margin:6px 0 0">Was hier stehen muss, weiß eure Kasse oder das Steuerbüro.</p>${f('note', 'Text unten auf der Rechnung', { max: 400, area: 2 })}</div></div></div>
+    <div class="btns" style="margin-bottom:14px"><button type="submit" class="btn">Einstellungen speichern</button></div></form>
+    ${S.isSuper ? `<div class="card"><h3>Shop-Admins</h3><p class="mut" style="margin:4px 0 8px;font-size:.88rem">Sie pflegen Artikel, Bestellungen, Zahlungen und Rechnungen. Auswählen kannst du nur Mitglieder, die für den Shop freigegeben sind.</p><div class="ppl">${S.admins.map(id => `<span class="chip"><span>${esc(((S.users || []).find(u => u.id === id) || {}).name || (S.users ? 'Unbekannt' : '…'))}</span><button type="button" data-a="admD" data-id="${esc(id)}" aria-label="Shop-Admin entfernen">✕</button></span>`).join('') || '<span class="mut">Noch niemand. Nur du verwaltest den Shop.</span>'}</div>${S.users ? (U.length ? `<div class="sbar" style="margin:12px 0 0"><select id="admA" aria-label="Mitglied">${'<option value="">Mitglied wählen</option>' + U.map(u => `<option value="${esc(u.id)}">${esc(u.name)}</option>`).join('')}</select><button type="button" class="btn sm" data-a="admA">Hinzufügen</button></div>` : '<p class="mut">Kein weiteres Mitglied ist für den Shop freigegeben.</p>') : '<div class="btns"><button type="button" class="btn sec sm" data-a="users">Shop-Admin hinzufügen</button></div>'}</div>` : ''}</div>`;
+}
+function cfRead() { const f = $('cfF'), c = S.cf; if (!f || !c) return; ['closed', 'info', 'iban', 'bic', 'bank', 'days', 'name', 'addr', 'tax', 'note'].forEach(k => { c[k] = f.elements[k].value.trim(); }); c.open = f.elements.open.checked; c.cash = f.elements.cash.checked; c.places.forEach((p, i) => { p.n = f.elements['pn' + i].value.trim(); p.w = f.elements['pw' + i].value.trim(); }); }
+async function cfgSave() {
+  cfRead(); const c = S.cf, iban = c.iban.replace(/\s+/g, '').toUpperCase(), days = c.days === '' ? 0 : +c.days; if (!Number.isInteger(days) || days < 0 || days > 90) return toast('Bitte bei den Tagen eine Zahl von 0 bis 90 eingeben.', true);
+  if (iban) { try { await payLib(); } catch (e) { return toast(errMsg(e), true); } if (!wexPay.ibanOk(iban)) return toast('Bitte die IBAN prüfen, sie stimmt nicht.', true); if (!c.name) return toast('Bitte den Namen des Vereins eintragen, er ist der Empfänger der Überweisung.', true); }
+  const o = { open: c.open, closed: c.closed, info: c.info, places: c.places.filter(p => p.n).map(p => ({ id: p.id, n: p.n, w: p.w || '' })), cash: c.cash, name: c.name, addr: c.addr, iban, bic: c.bic.toUpperCase().replace(/\s/g, ''), bank: c.bank, days, tax: c.tax, note: c.note };
+  if (await run(() => F.setDoc(F.doc(db, 'shopcfg', 'shop'), o), 'Einstellungen gespeichert.')) { S.cfg = o; S.cf = null; render(true); }
+}
+const loadUsers = async () => { S.users = docs(await F.getDocs(F.collection(db, 'users'))); };
+const setAdmins = l => F.setDoc(F.doc(db, 'shopcfg', 'main'), { admins: l }, { merge: true });
+
+/* ---------- Ereignisse ---------- */
+$('nav').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { edRead(); go(b.dataset.v); } });
+$('ps').addEventListener('click', e => { if (e.target === $('ps')) psClose(); });
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('[data-a]'); if (!b || b.disabled) return; const a = b.dataset.a, id = b.dataset.id, i = +b.dataset.i, p = S.ps, mine = () => S.orders.find(o => o.id === id), ao = () => aAll().find(o => o.id === id);
+  switch (a) {
+    case 'eye': { const i = $('aPw'); i.type = i.type === 'password' ? 'text' : 'password'; return; }
+    case 'forgot': {
+      const mail = $('aMail').value.trim(); if (!mail) { toast('Bitte zuerst die E-Mail-Adresse eingeben.'); $('aMail').focus(); return; }
+      try { await F.sendPasswordResetEmail(auth, mail); } catch (e) { if (e.code === 'auth/invalid-email') { toast('Die E-Mail-Adresse ist ungültig.'); return; } }
+      toast('Falls es das Konto gibt, kommt gleich eine E-Mail zum Zurücksetzen.'); return;
+    }
+    case 'logout': if (!await ask('Abmelden', (wexOutWarn() ? wexOutWarn() + '\n' : '') + 'Wirklich abmelden?\nDu wirst meist auch in den anderen Apps abgemeldet.', 'Abmelden', true)) return; await byeAnim(myName(), () => F.signOut(auth)); return;
+    case 'nav': return go(b.dataset.v);
+    case 'cat': S.cat = b.dataset.c; return render();
+    case 'open': return psOpen(id);
+    case 'psx': return psClose();
+    case 'gal': { const g = $('gal'); g.scrollTo({ left: g.clientWidth * +b.dataset.n, behavior: RM() ? 'auto' : 'smooth' }); return; }
+    case 'var': p.v = b.dataset.k; hap(8); return psDraw();
+    case 'qm': p.q--; return psDraw();
+    case 'qp': p.q++; hap(6); return psDraw();
+    case 'add': {
+      if (!p.v) { toast('Bitte wähle zuerst: ' + (itBy(p.id).vl || 'Auswahl') + '.', true); return; }
+      const nm = itBy(p.id).name, r = b.getBoundingClientRect(); cartAdd(p.id, p.v, p.q); hap(15); checkPop(r); psClose(); toast(nm + ' ist im Warenkorb.'); return render();
+    }
+    case 'cm': cart.l[i].q--; cartSave(); return render();
+    case 'cp': cart.l[i].q++; cartSave(); return render();
+    case 'cd': collapseRow(b.closest('.cl')); cart.l.splice(i, 1); cartSave(); hap(15); setTimeout(() => { $('app')._wd = null; render(); }, RM() ? 0 : 320); return;
+    case 'order': return placeOrder();
+    case 'ord': S.ord = id; S.fresh = ''; render(); if (!document.documentElement.classList.contains('wexpc')) scrollTo({ top: 0 }); return;
+    case 'ordX': S.ord = ''; S.fresh = ''; render(); scrollTo({ top: 0 }); return;
+    case 'copy': return copyT(b.dataset.t, b.dataset.k);
+    case 'told': return run(() => api('told', { nr: id, on: b.dataset.on === '1' }), b.dataset.on === '1' ? 'Danke, der Shop-Admin weiß Bescheid.' : 'Meldung zurückgenommen.', b);
+    case 'pdf': return pdfOpen(id);
+    case 'again': { let n = 0; mine().items.forEach(x => { const it = itBy(x.id); if (!it || closedIt(it) || !vKeys(it).includes(x.v)) return; const q = Math.min(x.q, maxQ(x.id, x.v) - inCart(x.id, x.v)); if (q > 0) { cartAdd(x.id, x.v, q); n += q; } }); toast(n ? plural(n, 'Artikel', 'Artikel') + ' im Warenkorb.' : 'Davon ist nichts mehr verfügbar.', !n); if (n) go('cart'); return; }
+    case 'cancel': { const o = mine(); if (!await ask('Bestellung stornieren?', o.nr + ' über ' + eur(o.sum) + ' wird storniert.' + (o.paid ? ' Bereits bezahltes Geld bekommst du zurück.' : ''), 'Stornieren', true)) return; if (await run(() => api('cancel', { nr: id }), 'Bestellung storniert.')) binDrop(document.querySelector('.sd .card') || b); return; }
+    case 'adm': edRead(); cfRead(); S.adm = b.dataset.t; S.aord = ''; S.cf = null; if (S.adm === 'set' && S.isSuper && S.admins.length && !S.users) loadUsers().then(() => { cfRead(); render(true); }).catch(() => {}); render(true); scrollTo({ top: 0 }); return;
+    case 'af': S.af = b.dataset.k; S.aq = ''; S.aord = ''; return render();
+    case 'aord': S.adm = 'best'; if (S.view !== 'adm') S.view = 'adm'; S.aord = id; noteOn(id); render(); if (!document.documentElement.classList.contains('wexpc')) scrollTo({ top: 0 }); return;
+    case 'aordX': S.aord = ''; stop('note'); render(); scrollTo({ top: 0 }); return;
+    case 'pickL': return pickDlg();
+    case 'st': return setStatus(ao(), b.dataset.st);
+    case 'pay': return payDlg(ao());
+    case 'back': return payDlg(ao(), true);
+    case 'void': { const v = await dlg('Zahlung stornieren', 'Die Zahlung bleibt durchgestrichen stehen. Das Mitglied bekommt eine Nachricht.', '<label for="vdW">Grund</label><input id="vdW" name="why" maxlength="200" autocomplete="off">', 'Stornieren', v => v.why.length < 3 ? 'Bitte gib einen Grund an.' : ''); if (v && await run(() => api('void', { id, why: v.why }), 'Zahlung storniert.')) { const r = document.querySelector('.pr-' + CSS.escape(id)); if (r) binFly(r); } return; }
+    case 'inv': if (!S.cfg.name || !S.cfg.addr) { toast('Bitte trage zuerst unter Einstellungen Name und Anschrift für Rechnungen ein.', true); return; } if (!await ask('Rechnung erstellen?', 'Die Rechnung bekommt eine feste Nummer und lässt sich danach nicht mehr ändern. ' + ao().name + ' bekommt eine Nachricht.' + (S.cfg.tax ? '' : '\nZur Steuer steht noch nichts darauf (Einstellungen → Rechnung).'), 'Erstellen')) return; return run(() => api('invoice', { nr: id }), 'Rechnung erstellt.');
+    case 'note': { const v = await dlg('Interner Kommentar', 'Sehen nur Shop-Admins und der Super-Admin.', `<textarea name="x" aria-label="Kommentar" maxlength="500" rows="4">${esc((S.note && S.note.nr === id && S.note.x) || '')}</textarea>`, 'Speichern'); if (!v) return; const r = F.doc(db, 'shopNotes', id); return run(() => v.x ? F.setDoc(r, { x: v.x, by: S.user.uid, byName: myName(), t: Date.now() }) : F.deleteDoc(r), v.x ? 'Kommentar gespeichert.' : 'Kommentar entfernt.'); }
+    case 'aCancel': { const o = ao(), lag = o.items.some(x => x.st), v = await dlg('Bestellung stornieren', o.name + ' · ' + o.nr + '. Das Mitglied bekommt eine Nachricht mit dem Grund.' + (o.inv ? ' Zur Rechnung wird eine Stornorechnung erstellt.' : ''), `<label for="cxW">Grund</label><input id="cxW" name="why" maxlength="200" autocomplete="off">${lag ? '<label class="vrow"><input type="checkbox" class="wsw" name="re" checked><span><b>Artikel zurück in den Bestand</b></span></label>' : ''}`, 'Stornieren', v => v.why.length < 3 ? 'Bitte gib einen Grund an.' : ''); if (v && await run(() => api('cancel', { nr: id, why: v.why, restock: v.re !== false }), 'Bestellung storniert.')) binDrop(document.querySelector('.sd .card') || b); return; }
+    case 'csvP': return csv('Shop-Zahlungen_' + S.year + '.csv', [['Datum', 'Name', 'Bestellung', 'Betrag', 'Art', 'Kommentar', 'Gebucht von', 'Gebucht am', 'Storniert']].concat(S.aPays.slice().sort((x, y) => x.t - y.t).map(p => [dayT(p.t), p.name, p.nr, p.amt, p.how === 'bank' ? 'Überweisung' : 'bar', p.c, p.byName, dayT(p.at), p.void ? p.void.why : ''])));
+    case 'csvO': return csv('Shop-Bestellungen_' + S.year + '.csv', [['Nummer', 'Datum', 'Name', 'Stand', 'Artikel', 'Auswahl', 'Anzahl', 'Einzelpreis', 'Summe', 'Abholen', 'Rechnung']].concat(aAll().filter(o => o.year === S.year).sort((x, y) => x.t - y.t).flatMap(o => o.items.map(x => [o.nr, dayT(o.t), o.name, STN[o.st], x.name, x.vn, String(x.q), x.p, r2(x.p * x.q), o.place, o.inv || '']))));
+    case 'new': return editOpen('');
+    case 'edit': return editOpen(id);
+    case 'editX': S.edit = null; render(true); scrollTo({ top: 0 }); return;
+    case 'up': { const L = S.items, k = L.findIndex(x => x.id === id); if (k < 1) return; const N = L.slice(); N.splice(k - 1, 0, N.splice(k, 1)[0]); return run(() => { const w = F.writeBatch(db); N.forEach((x, n) => { if (x.sort !== n + 1) w.update(F.doc(db, 'shopItems', x.id), { sort: n + 1 }); }); return w.commit(); }); }
+    case 'imA': $('imgIn').value = ''; return $('imgIn').click();
+    case 'imD': edRead(); binDrop(b.closest('.im')); S.edit.l.splice(i, 1); return render(true);
+    case 'vrA': edRead(); S.edit.vars.push({ k: rid().slice(-8), n: '', p: '', s: '' }); render(true); { const x = $('itF').elements['vn' + (S.edit.vars.length - 1)]; if (x) x.focus(); } return;
+    case 'vrG': edRead(); S.edit.vl = S.edit.vl || 'Größe'; ['S', 'M', 'L', 'XL', 'XXL'].forEach(n => S.edit.vars.push({ k: rid().slice(-8), n, p: '', s: '' })); return render(true);
+    case 'vrD': edRead(); binDrop(b.closest('.vr')); S.edit.vars.splice(i, 1); return render(true);
+    case 'itDel': { const e = S.edit; if (!await ask('Artikel löschen?', '„' + e.name + '“ verschwindet aus dem Shop. Bestellungen und Rechnungen bleiben.\nWillst du ihn nur ausblenden, schalte „Im Shop zeigen“ aus.', 'Löschen', true)) return; if (await run(() => { const w = F.writeBatch(db); ['shopItems', 'shopImg', 'shopStock'].forEach(c => w.delete(F.doc(db, c, e.id))); return w.commit(); }, 'Artikel gelöscht.')) { binDrop(document.querySelector('.im') || $('app')); S.edit = null; render(true); scrollTo({ top: 0 }); } return; }
+    case 'plA': cfRead(); S.cf.places.push({ id: rid().slice(-8), n: '', w: '' }); render(true); { const x = $('cfF').elements['pn' + (S.cf.places.length - 1)]; if (x) x.focus(); } return;
+    case 'plD': cfRead(); binDrop(b.closest('.vr')); S.cf.places.splice(i, 1); return render(true);
+    case 'users': cfRead(); return run(loadUsers);
+    case 'admA': { const v = $('admA').value; if (!v) { toast('Bitte wähle ein Mitglied.', true); return; } cfRead(); return run(() => setAdmins([...S.admins, v]), 'Shop-Admin hinzugefügt.'); }
+    case 'admD': cfRead(); collapseRow(b.closest('.chip')); return run(() => setAdmins(S.admins.filter(x => x !== id)), 'Shop-Admin entfernt.');
+  }
+});
+document.addEventListener('input', e => { const t = e.target; if (t.id === 'sq') { S.q = t.value; render(); } if (t.id === 'aq') { S.aq = t.value; render(); } if (t.id === 'cNote') { cart.note = t.value; cartSave(true); } });
+document.addEventListener('change', e => { const t = e.target; if (S.view === 'cart' && (t.name === 'place' || t.name === 'pay')) { cart[t.name] = t.value; cartSave(); render(); } if (t.id === 'ySel') { S.year = +t.value; admOn(); render(); } if (t.id === 'imgIn' && t.files.length && S.edit) imgAdd([...t.files]); });
+document.addEventListener('toggle', async e => {
+  const d = e.target; if (!d.open || !d.dataset || !d.dataset.qr) return; const o = S.orders.find(x => x.id === d.dataset.qr), q = d.querySelector('.qrb'); if (!o || !q || q.dataset.ok) return; q.dataset.ok = '1';
+  try {
+    await payLib(); const cv = await wexPay.qr({ name: S.cfg.name, iban: S.cfg.iban, bic: S.cfg.bic, amt: openOf(o), ref: zweck(o) }), blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+    q.innerHTML = '<img alt="QR-Code mit den Überweisungsdaten" src="' + cv.toDataURL('image/png') + '"><p><b>Anderes Gerät:</b> Scanne den Code mit deiner Banking-App.</p><p><b>Dasselbe Handy:</b> Teile oder speichere das Bild und öffne es in der Banking-App. Das können nicht alle Banken. Sonst kopiere die Angaben oben einzeln.</p><button type="button" class="btn sec sm">Bild teilen oder speichern</button>'; q.querySelector('button').onclick = () => giveFile('Ueberweisung-Shop.png', blob);
+  } catch (x) { console.warn('girocode', x); delete q.dataset.ok; q.innerHTML = '<p>Der QR-Code konnte nicht erstellt werden. Nutze die Angaben oben.</p>'; }
+}, true);
+document.addEventListener('submit', async ev => {
+  ev.preventDefault();
+  if (ev.target.id === 'itF') return itemSave(); if (ev.target.id === 'cfF') return cfgSave();
+  if (ev.target.id === 'login') {
+    const mail = $('aMail').value.trim(), pw = $('aPw').value;
+    try { try { wexIntro.prime(); } catch (e) {} await F.signInWithEmailAndPassword(auth, mail, pw); welcomeAnim(); }
+    catch (e) { toast(['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found', 'auth/invalid-email'].includes(e.code) ? 'E-Mail oder Passwort stimmt nicht.' : e.code === 'auth/too-many-requests' ? 'Zu viele Versuche. Bitte kurz warten.' : errMsg(e)); }
+  }
+});
+window.shopReady = () => !!(S.user && S.meLoaded && active());
+// Anmelden: Login-Intro (Maske, Trommel; Texte aus config/intro der Admin-App) – endet wie in den anderen Apps, sobald das Profil da ist
+function welcomeAnim() {
+  try { if (window.wexIntro) wexIntro.play({ name: () => myName(), ready: () => S.meLoaded, load: () => F.getDoc(F.doc(db, 'config', 'intro')).then(x => x.exists() ? x.data() : null) }); } catch (e) {}
+}
+// Konto: Name, Darstellung, Effekte (gilt für alle Wex-Apps auf diesem Handy), Abmelden
+/* Mein Konto: als Reiter „Konto“ (wie Strichliste/Stundentracker) und als Dialog über den Namen oben */
+addEventListener('wexav', e => { const d = e.detail || {}; if (!S.user || d.uid !== S.user.uid) return; avImg = (d.v && d.v.img) || null; whoRender(); });   // neues Profilbild aus WexApps
+$('who').onclick = () => { go('konto'); };
+function acctFill(b, inView) {
+  const m = document.documentElement.dataset.mode || 'auto', fx = fxMode();
+  const nm = myName(), role = S.isSuper ? 'Super-Admin' : isAdm() ? 'Shop-Admin' : 'Mitglied';
+  b.innerHTML = `<div class="acct" style="flex:1 1 100%">${inView ? `<div class="card acard"><span class="av" style="--s:52px" aria-hidden="true">${avImg ? '<img src="' + esc(avImg) + '" alt="">' : esc(initials(nm))}</span><span><b>${wexNkH(S.user.uid, nm || 'Konto')}</b><small class="mut">${esc(role)} · ${esc(S.user.email || '')}</small><small class="mut">Profilbild, Name und Passwort änderst du in der Getränke-App oder im Stundentracker (gilt für alle Apps).</small></span></div>${wexNkRow()}` : ''}
+    <b class="lbl">Darstellung</b><div class="seg2" role="group" aria-label="Darstellung">${['auto', 'light', 'dark'].map(k => `<button type="button" data-th="${k}" class="${m === k ? 'on' : ''}">${THEME_NAME[k]}</button>`).join('')}</div>
+    <b class="lbl">Effekte</b><small>Normal: alle Animationen. Dezent: nur Haken, Zahlen und Überblenden. Aus: keine Animationen. Gilt für alle Wex-Apps auf diesem Handy.</small>
+    <div class="seg2" role="group" aria-label="Effekte">${[['normal', 'Normal'], ['dezent', 'Dezent'], ['aus', 'Aus']].map(([k, l]) => `<button type="button" data-fx="${k}" class="${fx === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <b class="lbl">Ansicht</b><small>Gilt für alle Wex-Apps auf diesem Handy.</small>
+    <label class="vrow"><input type="checkbox" class="wsw" id="vmA11y" ${vmOn('a11y') ? 'checked' : ''}><span><b>Barrierefreie Ansicht</b><small>Größere Schrift und Knöpfe, stärkere Kontraste und Rahmen, deutlich sichtbare Auswahl, keine Animationen.</small></span></label>
+    <label class="vrow"><input type="checkbox" class="wsw" id="vmSimple" ${vmOn('simple') ? 'checked' : ''}><span><b>Einfache Ansicht</b><small>Weniger Erklärtexte und kleinere Auswahl auf einmal.</small></span></label>
+    <label class="vrow">${wexFabSw()}<span><b>Schwebende Knöpfe</b><small>${WEX_FAB_T}</small></span></label>
+    <b class="lbl">Einhandmodus</b><small>Inhalt rutscht in Daumenreichweite, Dialoge und „Neuer Artikel“ sitzen unten an der gewählten Seite.</small>
+    <div class="seg2" role="group" aria-label="Einhandmodus">${[['', 'Aus'], ['right', 'Rechts'], ['left', 'Links']].map(([k, l]) => `<button type="button" data-h="${k}" class="${handMode() === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <div class="btns" style="margin-top:16px">${inView ? '' : '<button type="button" class="btn sec" id="acX">Schließen</button>'}<button type="button" class="btn dng" id="acOut">Abmelden</button></div></div>`;
+  b.querySelectorAll('[data-th]').forEach(x => x.onclick = () => { try { localStorage.setItem('wex_theme', x.dataset.th); } catch (e) {} applyTheme(x.dataset.th); b.querySelectorAll('[data-th]').forEach(y => y.classList.toggle('on', y === x)); });
+  b.querySelectorAll('[data-fx]').forEach(x => x.onclick = () => { fxSet(x.dataset.fx); hap(10); });
+  [['vmA11y', 'a11y', 'Barrierefreie Ansicht '], ['vmSimple', 'simple', 'Einfache Ansicht ']].forEach(([id, k, t]) => { $(id).onchange = () => { vmSet(k, $(id).checked); toast(t + ($(id).checked ? 'an' : 'aus')); }; });
+  b.querySelectorAll('[data-h]').forEach(x => x.onclick = () => { setHandV(x.dataset.h); b.querySelectorAll('[data-h]').forEach(y => y.classList.toggle('on', y === x)); toast(x.dataset.h ? 'Einhandmodus an' : 'Einhandmodus aus'); });
+  if ($('acX')) $('acX').onclick = () => { $('modal').hidden = true; };
+  $('acOut').onclick = async () => { if (!await ask('Abmelden', (wexOutWarn() ? wexOutWarn() + '\n' : '') + 'Wirklich abmelden?\nDu wirst meist auch in den anderen Apps abgemeldet.', 'Abmelden', true)) return; byeAnim(myName(), () => F.signOut(auth)); };
+}
+$('modal').addEventListener('click', e => { if (e.target === $('modal') && $('acX')) $('modal').hidden = true; });
+
+initFirebase().then(render).catch(e => { $('app').innerHTML = '<div class="err">Firebase konnte nicht geladen werden. Bitte Verbindung prüfen und neu laden.</div>'; console.error(e); });
+
+/* Neue Version: gemeinsamer Ablauf aller Wex-Apps (WexBase wexUpdate) – Meldung, dann neu laden, sobald niemand etwas eingibt */
+if ('serviceWorker' in navigator) addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+const UPD = window.wexUpdate ? wexUpdate({ busy: () => !$('modal').hidden || !!S.edit || !!S.ps || !!S.cf || S.busy }) : { want: () => softReload(), check: () => Promise.resolve() };
+
+</script>
+<script>
+/* Einstellungen für WexCore (gemeinsame Bausteine: Bewegung, App-Gefühl, Strich-Icons, Menüwechsel, Login-Intro, Gesten).
+   Die Bausteine selbst liegen nur in wexhainis-stundentracker/core/wex-core.js. */
+window.WEX_CORE = {
+  motion: {
+      hover: 1, spot: '', reveal: 'main .card', skip: '.modal,.fbov,.toppan,[role=dialog]', glass: 1, focus: 'main',
+      top: () => {
+        const R = document.documentElement, fx = el => el && el.offsetParent !== null && getComputedStyle(el).position === 'fixed';
+        let bottom = 18, left = false;
+        const nav = document.getElementById('nav');
+        if (R.classList.contains('nm') && nav && !nav.hidden && fx(nav)) bottom = nav.offsetHeight + 12;
+        const at = document.getElementById('admTabs');
+        if (R.classList.contains('oh') && fx(at)) bottom = Math.max(bottom, innerHeight - at.getBoundingClientRect().top + 12);
+        const u = document.getElementById('updBar');
+        if (u && !u.hidden && u.offsetParent) bottom = Math.max(bottom, innerHeight - u.getBoundingClientRect().top + 10);
+        const f = document.getElementById('ohFab');
+        if (f && !f.hidden) left = f.getBoundingClientRect().left + 26 > innerWidth / 2;
+        const bs = document.querySelector('.newfab');
+        if (R.classList.contains('oh') && fx(bs)) bottom = Math.max(bottom, innerHeight - bs.getBoundingClientRect().top + 12);
+        if (R.classList.contains('oh') && fx(bs)) left = bs.getBoundingClientRect().left + bs.offsetWidth / 2 > innerWidth / 2;
+        return { bottom, left };
+      }
+    },
+  af: {
+      main: 'main',
+      ov: [
+        { s: '#modal', p: ':scope > div', k: 'auto' },
+        { s: '#ps', p: ':scope > div', k: 'auto' },
+        { s: '#fbOv, #ovl', p: ':scope > .card', k: 'auto' }
+      ]
+    },
+  menu: { sub: '#admTabs button[data-t]' },
+  /* Wischgesten (WexBase): im Warenkorb nach links = entfernen */
+  rows: { row: '.cl[data-row]', del: '[data-a=cd]', ok: '[data-a=none]', skip: '.modal,.seg,.ps', txt: b => 'Entfernen' }
+};
+</script>
+<script src="/wexhainis-stundentracker/core/wex-core.js"></script>
+
+</body>
+</html>
