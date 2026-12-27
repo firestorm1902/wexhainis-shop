@@ -496,7 +496,7 @@ const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www
 window.WEX_DEMO = { k: 'sh', tracks: [['member', 'Shop: aussuchen, bestellen, bezahlen', 'Größe wählen, Warenkorb, Abholen und Bezahlen, Bestellung stornieren']] };   // Übungen (Schritte: demo/guide.js)
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.1.3';
+const APP_VERSION = '1.1.4';
 const STN = { neu: 'Bestellt', ok: 'Bestätigt', ready: 'Abholbereit', done: 'Abgeholt', x: 'Storniert' }, FLOW = ['neu', 'ok', 'ready', 'done'];
 const API = 'https://europe-west3-wexhainis-getraenkestrichliste.cloudfunctions.net/shopApi';
 const $ = id => document.getElementById(id);
@@ -658,6 +658,7 @@ let PV = null;   // Datenschutz (WexBase wexPrivacy), Text und Verwaltung gemein
 function dsSync() { if (!db || !F || !window.wexPrivacy) return; PV = PV || wexPrivacy({ app: 'sh', F, db, user: () => S.user, me: () => S.me, isSuper: () => S.isSuper }); if (!S.user || (S.meLoaded && S.supChecked)) PV.sync(); }
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.1.4', ['Verwaltung: Dem Super-Admin fehlten manchmal ausgeschaltete Artikel (auch Testartikel) und Bestellungen. Jetzt sind immer alle da.']],
   ['1.1.3', ['Einstellungen: Auch IBAN, BIC und Bank lassen sich mit einem Tipp aus der Getränke-App übernehmen.']],
   ['1.1.2', ['Einstellungen: Name und Anschrift für die Rechnung lassen sich mit einem Tipp aus der Getränke-App übernehmen.']],
   ['1.1.1', ['Verwaltung: An „Bestellungen“ und „Kasse“ steht eine Zahl, wenn dort etwas zu tun ist (Bestellungen bearbeiten, Geld zurückzahlen).']],
@@ -695,7 +696,7 @@ async function initFirebase() {
     let sup = false;
     try { await F.getDoc(F.doc(db, 'supercheck', 'x')); sup = true; } catch (e) { sup = false; }
     if (S.user !== u) return;
-    S.isSuper = sup; S.supChecked = true; footRender(); sync(); render();
+    S.isSuper = sup; S.supChecked = true; footRender(); sync(); if (syncKey) { itemsOn(); admOn(); } render();   // Profil war schneller als die Super-Admin-Prüfung: jetzt alle Artikel und Bestellungen laden
   });
 }
 let syncKey = '';
