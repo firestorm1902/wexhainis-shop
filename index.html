@@ -111,6 +111,7 @@ input[type=checkbox]{width:22px;min-height:22px;height:22px;margin:0;accent-colo
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
 .seg{display:flex;gap:6px;margin:0 0 12px}
 .seg button{flex:1;border:1px solid var(--line);background:transparent;border-radius:10px;padding:8px 4px;min-height:40px;color:var(--mu);font-size:.88rem}
+.seg button{position:relative}.seg .badge{top:-9px;left:auto;right:-4px;z-index:1}#admTabs{margin-top:4px}
 .seg button.on{background:var(--wy2);color:var(--ink);border-color:var(--wy);font-weight:700}
 .empty{text-align:center;color:var(--mu);padding:22px 14px}
 .empty svg{display:block;margin:0 auto 8px}
@@ -495,7 +496,7 @@ const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www
 window.WEX_DEMO = { k: 'sh', tracks: [['member', 'Shop: aussuchen, bestellen, bezahlen', 'Größe wählen, Warenkorb, Abholen und Bezahlen, Bestellung stornieren']] };   // Übungen (Schritte: demo/guide.js)
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.1.1';
 const STN = { neu: 'Bestellt', ok: 'Bestätigt', ready: 'Abholbereit', done: 'Abgeholt', x: 'Storniert' }, FLOW = ['neu', 'ok', 'ready', 'done'];
 const API = 'https://europe-west3-wexhainis-getraenkestrichliste.cloudfunctions.net/shopApi';
 const $ = id => document.getElementById(id);
@@ -657,6 +658,7 @@ let PV = null;   // Datenschutz (WexBase wexPrivacy), Text und Verwaltung gemein
 function dsSync() { if (!db || !F || !window.wexPrivacy) return; PV = PV || wexPrivacy({ app: 'sh', F, db, user: () => S.user, me: () => S.me, isSuper: () => S.isSuper }); if (!S.user || (S.meLoaded && S.supChecked)) PV.sync(); }
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.1.1', ['Verwaltung: An „Bestellungen“ und „Kasse“ steht eine Zahl, wenn dort etwas zu tun ist (Bestellungen bearbeiten, Geld zurückzahlen).']],
   ['1.1.0', ['Shop-Admins: Jeder Artikel lässt sich direkt in der Liste ein- und ausschalten.', 'Shop-Admins: Sechs Testartikel zum Ausprobieren, zusammen oder einzeln schaltbar und mit einem Tipp wieder weg.', 'Super-Admin: Rechnungen lassen sich entfernen, in der Bestellung und in der Kasse. An der Bestellung bleibt stehen, wer es wann war.']],
   ['1.0.0', ['Erste Version: Artikel mit Bildern, Größen und Bestand, Warenkorb, Bestellung mit Nummer, Abholung.', 'Bezahlen per Überweisung (mit QR-Code) oder bar bei Abholung, Rechnung als PDF.', 'Shop-Admins: Bestellungen, eigene Kasse, Rechnungen, Artikel und Einstellungen.']]
 ];
@@ -760,7 +762,7 @@ function render(force) {
   if (!S.meLoaded) { nav.hidden = true; app.innerHTML = SK; return; }
   if (!active()) { nav.hidden = true; psClose(); return renderGate(app); }
   if (S.view === 'adm' && !isAdm()) S.view = 'shop';
-  const todo = isAdm() ? aAll().filter(o => o.st === 'neu' || o.told).length : 0, rdy = S.orders.filter(o => o.st === 'ready').length, n = cartN();
+  const todo = isAdm() ? admN('best') + admN('kasse') : 0, rdy = S.orders.filter(o => o.st === 'ready').length, n = cartN();
   const tabs = [['shop', 'Shop', ICON.shop, 0], ['cart', 'Warenkorb', ICON.cart, n], ['orders', 'Bestellt', ICON.orders, rdy]].concat(isAdm() ? [['adm', 'Verwaltung', ICON.adm, todo]] : []).concat([['konto', wexOneAcct() ? 'Mehr' : 'Konto', ICON.konto, 0]]);
   nav.hidden = false;
   const navHtml = tabs.map(([k, l, ic, b]) => `<button type="button" data-v="${k}" class="${S.view === k ? 'on' : ''}" ${S.view === k ? 'aria-current="page"' : ''}><span class="ic">${svg(ic)}</span>${l}${b ? `<span class="badge">${b}</span>` : ''}</button>`).join('');
@@ -952,10 +954,12 @@ const AF = { todo: ['Zu tun', o => o.st === 'neu' || o.st === 'ok' || !!o.told],
 const aPaysOf = nr => S.aPays.concat(S.aMore.nr === nr ? S.aMore.p.filter(p => !S.aPays.some(x => x.id === p.id)) : []).filter(p => p.nr === nr);
 const YEARS = () => { const y = new Date().getFullYear(), L = []; for (let i = y; i >= 2026; i--) L.push(i); return L.length ? L : [y]; };
 const ySel = () => YEARS().length > 1 ? `<select id="ySel" aria-label="Jahr" style="width:auto">${YEARS().map(y => `<option ${y === S.year ? 'selected' : ''}>${y}</option>`).join('')}</select>` : '';
+// Zu erledigen je Reiter: Bestellungen wie Filter „Zu tun“, Kasse = Rückzahlungen
+const admN = k => k === 'best' ? aAll().filter(AF.todo[1]).length : k === 'kasse' ? aAll().filter(o => openOf(o) < 0).length : 0;
 function viewAdm(err) {
   if (S.edit) return viewEdit(err);
   const T = [['best', 'Bestellungen'], ['kasse', 'Kasse'], ['items', 'Artikel'], ['set', 'Einstellungen']];
-  const top = `<div class="seg" role="group" aria-label="Bereich" id="admTabs">${T.map(([k, l]) => `<button type="button" data-a="adm" data-t="${k}" class="${S.adm === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  const top = `<div class="seg" role="group" aria-label="Bereich" id="admTabs">${T.map(([k, l]) => `<button type="button" data-a="adm" data-t="${k}" class="${S.adm === k ? 'on' : ''}">${l}${admN(k) ? `<span class="badge" aria-label="${admN(k)} zu erledigen">${admN(k)}</span>` : ''}</button>`).join('')}</div>`;
   return (S.adm === 'kasse' ? aKasse : S.adm === 'items' ? aItems : S.adm === 'set' ? aSet : aBest)(err, top);
 }
 function aBest(err, top) {
