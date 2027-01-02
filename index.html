@@ -497,7 +497,7 @@ const FB = window.__DEMO ? '/wexhainis-stundentracker/core/demo/' : 'https://www
 window.WEX_DEMO = { k: 'sh', tracks: [['member', 'Shop: aussuchen, bestellen, bezahlen', 'Größe wählen, Warenkorb, Abholen und Bezahlen, Bestellung stornieren']] };   // Übungen (Schritte: demo/guide.js)
 
 // Bei jeder Änderung hier und in sw.js (VERSION) hochzählen
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.4.1';
 const STN = { neu: 'Bestellt', ok: 'Bestätigt', ready: 'Abholbereit', done: 'Abgeholt', x: 'Storniert' }, FLOW = ['neu', 'ok', 'ready', 'done'];
 const API = 'https://europe-west3-wexhainis-getraenkestrichliste.cloudfunctions.net/shopApi';
 const $ = id => document.getElementById(id);
@@ -661,6 +661,7 @@ let PV = null;   // Datenschutz (WexBase wexPrivacy), Text und Verwaltung gemein
 function dsSync() { if (!db || !F || !window.wexPrivacy) return; PV = PV || wexPrivacy({ app: 'sh', F, db, user: () => S.user, me: () => S.me, isSuper: () => S.isSuper }); if (!S.user || (S.meLoaded && S.supChecked)) PV.sync(); }
 /* ---------- Versionsverlauf: nur der Super-Admin sieht ihn (Tippen auf die Versionsnummer unten) ---------- */
 const CHANGELOG = [
+  ['1.4.1', ['Shop-Admins: Der Hinweis zur fehlenden IBAN nennt jetzt den richtigen Weg in der Getränke-App.']],
   ['1.4.0', ['Shop-Admins: Beim Excel-Export füllt jetzt eine Wespe die Tabelle.']],
   ['1.3.1', ['Mehr als vorhanden ausgewählt? Beim Tippen auf + steht jetzt, dass der Rest ausverkauft ist.', 'Rechnungen haben jetzt dieselbe Nummer wie die Bestellung: S-2026-0005 wird SR-2026-0005.', 'In der Rechnung stehen die Bankdaten zum Kopieren und ein QR-Code für die Banking-App. Der QR-Code ist auch in der PDF.']],
   ['1.3.0', ['Rechnungen kannst du jetzt direkt in der App ansehen und von dort als PDF speichern.', 'Bestätigt der Shop-Admin eine Bestellung, entsteht die Rechnung von selbst und du bekommst eine Nachricht.', 'Fehlen Name und Anschrift für die Rechnung, fragt die App beim Bestätigen nach.']],
@@ -1232,7 +1233,7 @@ document.addEventListener('click', async ev => {
       b.disabled = true; let k; try { const s = await F.getDoc(F.doc(db, 'config', 'kasse')); k = s.exists() ? s.data() : {}; } catch (e) { b.disabled = false; toast(errMsg(e), true); return; }
       b.disabled = false;
       if (b.dataset.w === 'iban') {   // BIC und Bank gehören zur IBAN, also immer alle drei; der Name ist der Empfänger und wird nur ergänzt, wenn er fehlt
-        if (!k.iban) { toast('In der Getränke-App ist noch keine IBAN eingetragen (Kasse → Rechnungsangaben).', true); return; }
+        if (!k.iban) { toast('In der Getränke-App ist noch keine IBAN eingetragen (Kasse → Kasse verwalten → Rechnungsangaben).', true); return; }
         cfRead(); const n = !S.cf.name && k.name; S.cf.iban = String(k.iban).replace(/\s+/g, '').replace(/(.{4})(?=.)/g, '$1 ').slice(0, 40); S.cf.bic = String(k.bic || '').slice(0, 15); S.cf.bank = String(k.bank || '').slice(0, 60); if (n) S.cf.name = String(n).slice(0, 80);
         render(true); toast((n ? 'Bankdaten und Vereinsname' : 'Bankdaten') + ' übernommen. Bitte noch speichern.'); return;
       }
